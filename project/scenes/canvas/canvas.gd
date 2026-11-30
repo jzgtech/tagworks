@@ -292,7 +292,23 @@ func _on_edit_mode_changed(edit_mode: ReactiveBool) -> void:
 # ── Widget Spawning ───────────────────────────────────────────────────────────
 
 func spawn_widget(scene: PackedScene) -> void:
+	if scene == null:
+		push_error("WidgetCanvas: Cannot spawn null PackedScene.")
+		return
+
 	var instance: Node = scene.instantiate()
+
+	# --- DEBUG: Inspect unpacked scene before validating/initializing ---
+	if OS.is_debug_build():
+		var scene_label: String = scene.resource_path if not scene.resource_path.is_empty() else "<Runtime Baked PackedScene>"
+		print("--- Spawning Widget Scene: %s ---" % scene_label)
+		print("Root node: %s (Class: %s, Script: %s)" % [
+			instance.name,
+			instance.get_class(),
+			instance.get_script().resource_path if instance.get_script() else "None"
+		])
+		instance.print_tree_pretty()
+	# --------------------------------------------------------------------
 
 	if not instance is BaseWidget:
 		push_error("WidgetCanvas: Spawned scene is not a BaseWidget: %s" % scene.resource_path)
@@ -310,8 +326,27 @@ func spawn_widget(scene: PackedScene) -> void:
 	widget.init(reactive_widget)
 
 	# Resolve placement and attach to the scene tree
+	# Resolve placement and attach to the scene tree
 	var parent: Control = _resolve_parent_for_placement(get_global_mouse_position())
+
+	# --- DEBUG: Inspect target parent before attaching ---
+	if OS.is_debug_build():
+		print("--- Attaching Widget '%s' to Parent ---" % widget.name)
+		print("Resolved Parent: %s | Path: %s | Size: %s" % [
+			parent.name,
+			parent.get_path() if parent.is_inside_tree() else "<Not in SceneTree>",
+			str(parent.size)
+		])
+		parent.print_tree_pretty()
+	# -----------------------------------------------------
+
 	parent.add_child(widget)
+
+	# Optional: Print the updated parent tree to confirm attachment
+	if OS.is_debug_build():
+		print("--- Parent Tree After add_child ---")
+		parent.print_tree_pretty()
+
 
 	var parent_widget: BaseWidget = parent as BaseWidget
 	if parent_widget != null and parent_widget.is_container:

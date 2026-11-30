@@ -3,6 +3,7 @@ extends Node
 const SDK_API_VERSION: String  = "1"
 const EXTENSIONS_DIR: String   = "user://extensions/"
 const BUILT_IN_DIR: String     = "res://widgets/"
+const HOST_SCENE: PackedScene = preload("res://widget_sdk/plugin_widget_host.tscn")
 
 signal extension_registered(descriptor: WidgetExtensionDescriptor)
 signal extension_registration_failed(error: String)
@@ -85,24 +86,59 @@ func _register_descriptor(descriptor: WidgetExtensionDescriptor) -> bool:
 	if AppState.loaded_widget_extensions.has_entry(descriptor.id):
 		return false
 
-	_bake_host_scene(descriptor)
+	_bake_scenes(descriptor)
 
 	AppState.loaded_widget_extensions.set_entry(descriptor.id, descriptor)
 	extension_registered.emit(descriptor)
 
 	return true
 
-func _bake_host_scene(descriptor: WidgetExtensionDescriptor) -> void:
-	var host: PluginWidgetHost = preload("res://widget_sdk/plugin_widget_host.tscn").instantiate()
-	host.plugin_id = descriptor.id
+func _bake_scenes(descriptor: WidgetExtensionDescriptor) -> void:
+	if descriptor.content_scene == null:
+		LogManager.error("WidgetExtensionRegistry: missing content_scene for '%s'." % descriptor.id)
+		return
+	if descriptor.inspector_scene == null:
+		LogManager.error("WidgetExtensionRegistry: missing inspector_scene for '%s'." % descriptor.id)
+		return
 
+	var baked_content: PackedScene = _bake_single_scene(descriptor.content_scene, descriptor.id, "content_scene")
+	if baked_content != null:
+		descriptor.content_scene = baked_content
+
+	var baked_inspector: PackedScene = _bake_single_scene(descriptor.inspector_scene, descriptor.id, "inspector_scene")
+	if baked_inspector != null:
+		descriptor.inspector_scene = baked_inspector
+
+
+func _bake_single_scene(source_scene: PackedScene, plugin_id: String, scene_label: String) -> PackedScene:
+	var host: PluginWidgetHost = HOST_SCENE.instantiate()
+	host.plugin_id = plugin_id
+
+	# 1. Instantiate vendor scene and configure layout once at bake time
+	var control: Control = source_scene.instantiate() as Control
+	if control == null:
+		LogManager.error("WidgetExtensionRegistry: %s root must be a Control for '%s'." % [scene_label, plugin_id])
+		host.free()
+		return null
+
+	control.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var content_slot: Node = host.get_node("%ContentSlot")
+	content_slot.add_child(control)
+
+	# 2. Set owner so PackedScene.pack() includes the vendor scene
+	control.owner = host
+
+	# 3. Pack the combined host + vendor scene
 	var packed: PackedScene = PackedScene.new()
-	if packed.pack(host) == OK:
-		descriptor.host_scene = packed
-	else:
-		LogManager.error("WidgetExtensionRegistry: failed to bake host scene for '%s'." % descriptor.id)
+	var err: Error = packed.pack(host)
+	host.free()
 
-	host.queue_free()
+	if err != OK:
+		LogManager.error("WidgetExtensionRegistry: failed to bake %s for '%s'." % [scene_label, plugin_id])
+		return null
+
+	return packed
+
 
 func import_extension_zip(zip_path: String) -> WidgetExtensionDescriptor:
 	var reader: ZIPReader = ZIPReader.new()
@@ -292,9 +328,11 @@ func _run_plugin_hook(manifest: Dictionary, install_dir: String) -> void:
 		var loaded_script: Script = raw_instance.get_script()
 		var script_id: String = "unknown script"
 		if loaded_script:
-			script_id = loaded_script.get_global_name() if not loaded_script.get_global_name().is_empty() else loaded_script.resource_path
+			var global_name: String = loaded_script.get_global_name()
+			script_id = global_name if not global_name.is_empty() else loaded_script.resource_path
 			
 		LogManager.error("Plugin script does not extend WidgetExtensionPlugin (got: %s)." % script_id)
+
 		
 		# Clean up if the author accidentally extended Node instead of RefCounted
 		if not (raw_instance is RefCounted):

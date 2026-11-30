@@ -59,16 +59,31 @@ func clear() -> void:
 		child.queue_free()
 
 func _load_widget(node: Node) -> void:
-	for child: Node in _properties.get_children():
-		child.queue_free()
-	for child: Node in _events.get_children():
+	var base_widget: BaseWidget = node as BaseWidget
+	if base_widget == null:
+		push_warning("Properties panel: node '%s' is not a BaseWidget." % node.name)
+		return
+
+	# 1. Clear any existing children inside %ContentSlot
+	for child in %ContentSlot.get_children():
 		child.queue_free()
 
-	var base_widget: BaseWidget = node as BaseWidget
-	if base_widget != null:
-		base_widget.build_properties(WidgetPropertyBuilder.new(self))
+	# 2. Search AppState.registered_widgets for the matching inspector_scene
+	var wed: WidgetExtensionDescriptor = AppState.loaded_widget_extensions.get_entry(base_widget.data.widget_type.value) as WidgetExtensionDescriptor
+	var inspector_scene: PackedScene = wed.inspector_scene
+
+	# 3. Instantiate and add the inspector scene if found
+	if inspector_scene != null:
+		var inspector_instance: Node = inspector_scene.instantiate()
+		%ContentSlot.add_child(inspector_instance)
+		
+		# Optional: Pass the target widget reference to the new inspector if it expects one
+		if inspector_instance.has_method("setup"):
+			inspector_instance.setup(base_widget)
 	else:
-		push_warning("Properties panel: node '%s' is not a BaseWidget." % node.name)
+		# Fallback to the default property builder if no custom inspector scene is registered
+		base_widget.build_properties(WidgetPropertyBuilder.new(self))
+
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 

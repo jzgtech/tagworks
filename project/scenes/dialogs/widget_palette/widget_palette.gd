@@ -35,7 +35,7 @@ func _rebuild_palette() -> void:
 	var filter_text: String = search_bar.text.strip_edges().to_lower()
 
 	for descriptor: WidgetExtensionDescriptor in descriptors:
-		if descriptor.host_scene == null:
+		if descriptor.content_scene == null:
 			continue  # Not yet baked into a spawnable scene
 
 		# Apply LineEdit filter if text is typed
@@ -56,7 +56,7 @@ func _on_search_text_changed(_new_text: String) -> void:
 func _on_item_activated(index: int) -> void:
 	if index >= 0 and index < _filtered_descriptors.size():
 		var descriptor: WidgetExtensionDescriptor = _filtered_descriptors[index]
-		IntentBus.add_widget_requested.emit(descriptor.host_scene)
+		IntentBus.add_widget_requested.emit(descriptor.content_scene)
 
 func _on_cancel_pressed() -> void:
 	hide()

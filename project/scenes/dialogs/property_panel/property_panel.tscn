@@ -19,22 +19,23 @@ theme_override_constants/margin_bottom = 4
 [node name="VBoxContainer2" type="VBoxContainer" parent="MarginContainer" unique_id=210107149]
 layout_mode = 2
 
-[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/VBoxContainer2" unique_id=341413711]
+[node name="ContentSlot" type="ScrollContainer" parent="MarginContainer/VBoxContainer2" unique_id=341413711]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 19
 
-[node name="TabContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer2/ScrollContainer" unique_id=1929976318]
+[node name="TabContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer2/ContentSlot" unique_id=1929976318]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="Properties" type="VBoxContainer" parent="MarginContainer/VBoxContainer2/ScrollContainer/TabContainer" unique_id=259132565]
+[node name="Properties" type="VBoxContainer" parent="MarginContainer/VBoxContainer2/ContentSlot/TabContainer" unique_id=259132565]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Events" type="VBoxContainer" parent="MarginContainer/VBoxContainer2/ScrollContainer/TabContainer" unique_id=779943512]
+[node name="Events" type="VBoxContainer" parent="MarginContainer/VBoxContainer2/ContentSlot/TabContainer" unique_id=779943512]
 unique_name_in_owner = true
 layout_mode = 2
 
