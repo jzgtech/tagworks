@@ -1,20 +1,48 @@
 extends VBoxContainer
 
 var data: ReactiveWidget = null
+var _label_field: ReactiveDynamicField = null
+
+@onready var label_lineedit: LineEdit = %LineEdit
+
+func _ready() -> void:
+	# Connect UI signals once in _ready() instead of inside bind()
+	label_lineedit.text_changed.connect(_on_label_text_changed)
 
 func bind(reactive_widget: ReactiveWidget) -> void:
+	# 1. Disconnect from any previously bound field
+	_unbind()
+	
 	data = reactive_widget
+	if data == null:
+		return
 	
-	var label_field: ReactiveDynamicField = data.properties.value["label"]
-	var click_action: ReactiveActionBinding = data.properties.value["on_click"]
+	# 2. Fetch the new widget's property safely
+	_label_field = data.properties.value.get("label") as ReactiveDynamicField
+	if _label_field == null:
+		return
+		
+	# 3. Populate the LineEdit with the current value
+	label_lineedit.text = str(_label_field.constant_value.value)
 	
-	# 1. Build your Properties section (e.g., using your InspectorCategory scene)
-	#    and bind your text/formula input control to `label_field`
-	
-	# 2. Build your Events section (e.g., using your InspectorCategory scene)
-	#    and bind your action binding editor control to `click_action`
+	# 4. Listen for external changes (e.g., undo/redo or reset)
+	_label_field.constant_value.connect_self_changed(_on_external_label_changed)
+
+func _unbind() -> void:
+	if _label_field and _label_field.constant_value.reactive_changed.is_connected(_on_external_label_changed):
+		_label_field.constant_value.reactive_changed.disconnect(_on_external_label_changed)
+	_label_field = null
+	data = null
 
 func _exit_tree() -> void:
-	# Disconnect any listeners attached to `data.properties` fields here
-	# before this inspector node is freed on deselection
-	pass
+	_unbind()
+
+func _on_label_text_changed(new_text: String) -> void:
+	if _label_field:
+		_label_field.constant_value.value = new_text
+
+func _on_external_label_changed(r: ReactiveVariant) -> void:
+	var new_val: String = str(r.value)
+	# Guard prevents resetting cursor position while the user is typing
+	if label_lineedit.text != new_val:
+		label_lineedit.text = new_val

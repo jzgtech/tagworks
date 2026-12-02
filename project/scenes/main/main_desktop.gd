@@ -5,7 +5,6 @@ extends Control
 
 @onready var _menu_bar    : MenuBarDesktop = %MenuBar
 @onready var _root_layout : VBoxContainer  = %RootLayout
-@onready var _mac_os_spacer: Control = %MacOSSpacer
 
 @onready var pages_panel   : PagePanel    = %PagesPanel
 @onready var tab_container : TabContainer = %TabContainer
@@ -13,9 +12,6 @@ extends Control
 var active_theme : Theme
 @onready var dark_theme : Theme = preload("res://resources/dark_theme.tres")
 @onready var light_theme : Theme = preload("res://resources/light_theme.tres")
-
-var _dragging: bool = false
-var _drag_offset: Vector2i
 
 # ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -88,8 +84,9 @@ func _connect_signals() -> void:
 	)
 	
 	AppState.edit_mode.connect_self_changed(
-		func(_origin: Reactive) -> void:
+		func(_origin: ReactiveBool) -> void:
 			_rebuild_edit_menu()
+			_update_ui_visibility()
 	)
 
 	# ── AppState (named handlers so we can call them directly) ────────────────
@@ -109,7 +106,6 @@ func _connect_signals() -> void:
 func _sync_state() -> void:
 	_update_ui_visibility()
 	_rebuild_edit_menu()
-	_rebuild_server_menu()
 
 func _rebuild_edit_menu() -> void:
 	MenuActions.rebuild_edit_menu(_menu_bar.edit_menu)
@@ -127,10 +123,11 @@ func _rebuild_server_menu() -> void:
 func _update_ui_visibility(_origin: Reactive = null) -> void:
 	var runtime_only: bool = AppState.runtime_only.value
 	var is_loaded: bool = AppState.current_project.is_loaded.value
+	var edit_mode: bool = AppState.edit_mode.value
 
 	_menu_bar.visible = not runtime_only
 	pages_panel.visible = is_loaded
-	tab_container.visible = is_loaded and not runtime_only
+	tab_container.visible = is_loaded and not runtime_only and edit_mode
 
 # ── System ────────────────────────────────────────────────────────────────────
 func _on_os_theme_changed() -> void:

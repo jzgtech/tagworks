@@ -78,8 +78,8 @@ func _load_widget(node: Node) -> void:
 		%ContentSlot.add_child(inspector_instance)
 		
 		# Optional: Pass the target widget reference to the new inspector if it expects one
-		if inspector_instance.has_method("setup"):
-			inspector_instance.setup(base_widget)
+		if inspector_instance.has_method("bind"):
+			inspector_instance.bind(base_widget.data)
 	else:
 		# Fallback to the default property builder if no custom inspector scene is registered
 		base_widget.build_properties(WidgetPropertyBuilder.new(self))

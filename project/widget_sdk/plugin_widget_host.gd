@@ -40,16 +40,14 @@ func _bind_baked_content() -> void:
 		print_tree_pretty()
 	# --------------------------
 
+	if _content.has_method("bind"):
+		_content.call("bind", data)
 	if _content.has_method("on_widget_ready"):
 		_content.call("on_widget_ready", data)
 	if _content.has_method("on_edit_mode_changed"):
 		AppState.edit_mode.connect_self_changed(
 			func(edit_mode: ReactiveBool) -> void: _content.call("on_edit_mode_changed", edit_mode.value)
 		)
-
-func build_properties(builder: WidgetPropertyBuilder) -> void:
-	if _content != null and _content.has_method("build_properties"):
-		_content.call("build_properties", builder)
 
 func get_drop_target() -> Control:
 	if is_container and _content != null and _content.has_method("get_content_drop_target"):

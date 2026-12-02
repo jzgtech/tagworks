@@ -105,7 +105,7 @@ func _bake_scenes(descriptor: WidgetExtensionDescriptor) -> void:
 	if baked_content != null:
 		descriptor.content_scene = baked_content
 
-	var baked_inspector: PackedScene = _bake_single_scene(descriptor.inspector_scene, descriptor.id, "inspector_scene")
+	var baked_inspector: PackedScene = descriptor.inspector_scene
 	if baked_inspector != null:
 		descriptor.inspector_scene = baked_inspector
 
@@ -248,19 +248,10 @@ func _extract_all(reader: ZIPReader, install_dir: String) -> Error:
 	return OK
 
 func _build_descriptor(manifest: Dictionary, install_dir: String) -> WidgetExtensionDescriptor:
-	# 1. Load & probe backend_script
+	# 1. Load & validate backend_script
 	var script_path: String = install_dir.path_join(String(manifest["backend_script"]))
 	var backend_script: Script = ResourceLoader.load(script_path, "Script") as Script
 	if backend_script == null or not backend_script.can_instantiate():
-		return null
-
-	var backend_probe: Variant = backend_script.new()
-	var valid_backend: bool = backend_probe is ReactiveWidget
-	if backend_probe is Node:
-		(backend_probe as Node).queue_free()
-	elif backend_probe != null and not (backend_probe is RefCounted):
-		backend_probe.free()
-	if not valid_backend:
 		return null
 
 	# 2. Load & probe content_scene (Required)
