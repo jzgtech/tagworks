@@ -324,8 +324,8 @@ func spawn_widget(scene: PackedScene) -> void:
 
 	# Initialise the scene node from its backing data (applies default properties)
 	var wed: WidgetExtensionDescriptor = AppState.loaded_widget_extensions.get_entry(reactive_widget.widget_type.value) as WidgetExtensionDescriptor
-	if wed.backend_script.has_method("bind"):
-		wed.backend_script.call("bind", reactive_widget)
+	if wed.backend_script.has_method("setup"):
+		wed.backend_script.call("setup", reactive_widget)
 	widget.init(reactive_widget)
 
 	# Resolve placement and attach to the scene tree

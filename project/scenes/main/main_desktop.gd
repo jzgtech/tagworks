@@ -33,25 +33,16 @@ func _ready() -> void:
 	# Force this window to 'resize' to ensure the scaling is recalculated.
 	get_tree().root.size_changed.emit()
 
-func _gui_input(_event: InputEvent) -> void:
-	pass
-	#if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-	#	if event.pressed:
-	#		_dragging = true
-	#		_drag_offset = DisplayServer.mouse_get_position() - get_window().position
-	#	else:
-	#		_dragging = false
-
-func _process(_delta: float) -> void:
-	pass
-	#if _dragging:
-	#	get_window().position = DisplayServer.mouse_get_position() - _drag_offset
-
-	#var current_mode: Window.Mode = get_window().mode
-	#if current_mode == Window.MODE_FULLSCREEN or current_mode == Window.MODE_EXCLUSIVE_FULLSCREEN:
-	#	_mac_os_spacer.visible = false
-	#else:
-	#	_mac_os_spacer.visible = true if BreakpointManager.is_running_on_macos_hardware() else false
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_save"):
+		IntentBus.save_project_requested.emit()
+		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("ui_save_as"):
+		IntentBus.save_project_as_dialog_requested.emit()
+		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("ui_toggle_edit_mode"):
+		AppState.edit_mode.value = not AppState.edit_mode.value
+		get_viewport().set_input_as_handled()
 
 ## Restores normal window behavior after the borderless splash screen.
 func _setup_window() -> void:
