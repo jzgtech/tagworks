@@ -34,6 +34,12 @@ func _ready() -> void:
 	get_tree().root.size_changed.emit()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_new"):
+		IntentBus.new_project_requested.emit()
+		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("ui_open"):
+		IntentBus.open_project_dialog_requested.emit()
+		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("ui_save"):
 		IntentBus.save_project_requested.emit()
 		get_viewport().set_input_as_handled()

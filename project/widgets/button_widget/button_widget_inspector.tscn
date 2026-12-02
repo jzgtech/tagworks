@@ -2,6 +2,7 @@
 
 [ext_resource type="Theme" uid="uid://be2f5ad1wm1f4" path="res://resources/dark_theme.tres" id="1_oyyi6"]
 [ext_resource type="Script" uid="uid://bat8jatwfgcir" path="res://widgets/button_widget/button_widget_inspector.gd" id="2_oyyi6"]
+[ext_resource type="PackedScene" uid="uid://jht8jfd2i282" path="res://widget_sdk/components/inspector/dynamic_field_editor.tscn" id="3_5tj2t"]
 
 [node name="Button" type="VBoxContainer" unique_id=1068530826]
 anchors_preset = 15
@@ -15,6 +16,7 @@ theme = ExtResource("1_oyyi6")
 script = ExtResource("2_oyyi6")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1083084822]
+visible = false
 layout_mode = 2
 
 [node name="Label" type="Label" parent="HBoxContainer" unique_id=583847375]
@@ -26,3 +28,7 @@ text = "Label text:"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="LabelDynamicFieldEditor" parent="." unique_id=2101732021 instance=ExtResource("3_5tj2t")]
+unique_name_in_owner = true
+layout_mode = 2

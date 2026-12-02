@@ -54,9 +54,9 @@ func _restore_node(parent: Control, reactive_widget: ReactiveWidget) -> void:
 		push_error("ProjectManager: Unknown node type '%s'." % type)
 		return
 
-	var packed: PackedScene = AppState.loaded_widget_extensions.get_entry(type).host_scene as PackedScene
+	var packed: PackedScene = AppState.loaded_widget_extensions.get_entry(type).content_scene as PackedScene
 	if packed == null:
-		push_error("ProjectManager: Failed to load scene for '%s'." % type)
+		push_error("ProjectManager: Failed to load content scene for '%s'." % type)
 		return
 
 	var instance: Node = packed.instantiate()

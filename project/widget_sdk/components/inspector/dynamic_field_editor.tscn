@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://jht8jfd2i282"]
+
+[ext_resource type="Theme" uid="uid://be2f5ad1wm1f4" path="res://resources/dark_theme.tres" id="1_wq7j0"]
+[ext_resource type="Script" uid="uid://cylhf44r6nxxi" path="res://widget_sdk/components/inspector/dynamic_field_editor.gd" id="2_k2iwn"]
+
+[node name="DynamicFieldEditor" type="VBoxContainer" unique_id=2101732021]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_wq7j0")
+script = ExtResource("2_k2iwn")
+
+[node name="HeaderRow" type="HBoxContainer" parent="." unique_id=744389473]
+layout_mode = 2
+
+[node name="PropertyLabel" type="Label" parent="HeaderRow" unique_id=612546520]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SourceSelector" type="OptionButton" parent="HeaderRow" unique_id=299317776]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ModeContainer" type="MarginContainer" parent="." unique_id=120419101]
+layout_mode = 2
+
+[node name="ConstantEditor" type="LineEdit" parent="ModeContainer" unique_id=308435291]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="OpcTagEditor" type="HBoxContainer" parent="ModeContainer" unique_id=1341485621]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="OpcArrayEditor" type="VBoxContainer" parent="ModeContainer" unique_id=2103065743]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ScriptEditor" type="CodeEdit" parent="ModeContainer" unique_id=1337468850]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2

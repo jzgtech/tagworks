@@ -15,8 +15,8 @@ func bind(reactive_widget: ReactiveWidget) -> void:
 
 func _exit_tree() -> void:
 	# Clean up signal listener if the content node is freed
-	if _label_field and _label_field.resolved.is_connected_self_changed(_on_label_resolved):
-		_label_field.resolved.disconnect_self_changed(_on_label_resolved)
+	if _label_field and _label_field.resolved.reactive_changed.is_connected(_on_label_resolved):
+		_label_field.resolved.reactive_changed.disconnect(_on_label_resolved)
 
 func on_edit_mode_changed(enabled: bool) -> void:
 	disabled = enabled

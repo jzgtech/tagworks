@@ -151,6 +151,8 @@ func _save(path: String) -> void:
 
 	file.store_string(JSON.stringify(AppState.current_project.serialize(), "\t"))
 	file.close()
+	
+	LogManager.info("Project saved")
 
 	AppState.current_project.file_path.value = path
 	RecentProjects.add(AppState.current_project.file_path.value, AppState.current_project.project_name.value)

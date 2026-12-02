@@ -42,7 +42,7 @@ func _describe_value() -> String:
 ## identity, so anything bound to this ReactiveProject or its children never
 ## needs to rebind.
 func reset_to_default() -> void:
-	project_name.value = ""
+	project_name.value = "New project"
 	file_path.value    = ""
 	opc_ua_servers.clear()
 	pages.clear()
