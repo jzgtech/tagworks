@@ -58,7 +58,7 @@ func _on_source_selected(index: int) -> void:
 	if _field:
 		_field.source_type.value = selected_type
 
-func _on_external_source_changed(r: ReactiveVariant) -> void:
+func _on_external_source_changed(r: ReactiveInt) -> void:
 	var new_type: int = r.value
 	source_selector.select(source_selector.get_item_index(new_type))
 	_update_visible_editor(new_type)

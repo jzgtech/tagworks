@@ -7,20 +7,20 @@ enum ServerAction { SETTINGS, CONNECT_ALL, DISCONNECT_ALL }
 # Data-driven menu structure both variants read from when building their UI.
 # Format: [ { label, id, separator_after } ]
 const FILE_ITEMS: Array = [
-	{"label": "New", "id": FileAction.NEW},
-	{"label": "Open...", "id": FileAction.OPEN},
+	{"label": "New", "id": FileAction.NEW, "action": &"ui_new"},
+	{"label": "Open...", "id": FileAction.OPEN, "action": &"ui_open"},
 	{"label": "Transfer...", "id": FileAction.TRANSFER},
-	{"label": "Save", "id": FileAction.SAVE},
-	{"label": "Save As...", "id": FileAction.SAVE_AS},
+	{"label": "Save", "id": FileAction.SAVE, "action": &"ui_save"},
+	{"label": "Save As...", "id": FileAction.SAVE_AS, "action": &"ui_save_as"},
 	{"label": "Close", "id": FileAction.CLOSE},
 	{"label": "", "separator": true},
 	{"label": "Exit", "id": FileAction.EXIT},
 ]
 
 const EDIT_ITEMS: Array = [
-	{"label": "Settings", "id": EditAction.SETTINGS},
+	{"label": "Settings", "id": EditAction.SETTINGS, "action": &"ui_open_settings"},
 	{"label": "Extension Manager", "id": EditAction.EXTENSIONS},
-	{"label": "Edit", "id": EditAction.EDIT_MODE}
+	{"label": "Edit", "id": EditAction.EDIT_MODE, "action": &"ui_toggle_edit_mode"}
 ]
 
 const SERVER_ITEMS: Array = [
@@ -164,11 +164,39 @@ func _status_prefix(cfg: ReactiveOpcUaServer) -> String:
 			return "✕ "
 		_:
 			return "○ "
-
+			
 func populate_popup(popup: PopupMenu, items: Array) -> void:
 	popup.clear()
 	for item: Dictionary in items:
 		if item.get("separator", false):
 			popup.add_separator()
 		else:
+			var idx: int = popup.item_count
 			popup.add_item(item["label"], item["id"])
+			
+			if item.has("action"):
+				var sc: Shortcut = _create_action_shortcut(item["action"])
+				if sc != null:
+					popup.set_item_shortcut(idx, sc, true)
+
+
+### Extracts the concrete InputEventKey from Project Settings so native macOS
+## menus and software PopupMenus both display the shortcut hint properly.
+func _create_action_shortcut(action_name: StringName) -> Shortcut:
+	if not InputMap.has_action(action_name):
+		LogManager.critical("InputMap action not found: %s" % action_name)
+		return null
+
+	var events: Array[InputEvent] = InputMap.action_get_events(action_name)
+	var key_events: Array[InputEvent] = []
+
+	for ev: InputEvent in events:
+		if ev is InputEventKey:
+			key_events.append(ev)
+
+	if key_events.is_empty():
+		return null
+
+	var shortcut := Shortcut.new()
+	shortcut.events = key_events
+	return shortcut

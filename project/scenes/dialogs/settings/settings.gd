@@ -11,7 +11,8 @@ var _locale_codes: PackedStringArray = []
 
 func _ready() -> void:
 	close_requested.connect(_on_close_pressed)
-	close_button.pressed.connect(_on_close_pressed)
+	if is_instance_valid(close_button):
+		close_button.pressed.connect(_on_close_pressed)
 
 	_populate_locales()
 	_sync_from_settings()
