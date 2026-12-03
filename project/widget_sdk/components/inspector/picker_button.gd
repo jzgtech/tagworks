@@ -1,3 +1,4 @@
+class_name PickerButton
 extends Button
 
 signal item_selected(item: String)
@@ -9,13 +10,12 @@ signal item_selected(item: String)
 var all_items: Array[String] = []
 
 func _ready() -> void:
-	text = "Select item..."
 	pressed.connect(_on_button_pressed)
 	search_bar.text_changed.connect(_on_search_text_changed)
 	item_list.item_selected.connect(_on_item_selected)
 
 # Call this from your OPC UA client script once browsing finishes
-func set_tags(items: Array[String]) -> void:
+func set_items(items: Array[String]) -> void:
 	all_items = items
 	_populate_list("")
 

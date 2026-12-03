@@ -4,6 +4,17 @@
 [ext_resource type="Script" uid="uid://cylhf44r6nxxi" path="res://widget_sdk/components/inspector/dynamic_field_editor.gd" id="2_k2iwn"]
 [ext_resource type="PackedScene" uid="uid://dnp3lhq7ek5se" path="res://widget_sdk/components/inspector/picker_button.tscn" id="3_k2iwn"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q1ln2"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [node name="DynamicFieldEditor" type="VBoxContainer" unique_id=2101732021]
 anchors_preset = 15
 anchor_right = 1.0
@@ -34,20 +45,49 @@ layout_mode = 2
 
 [node name="OpcTagEditor" type="HBoxContainer" parent="ModeContainer" unique_id=1341485621]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
 
-[node name="ServerPickerButton" parent="ModeContainer/OpcTagEditor" unique_id=343677299 instance=ExtResource("3_k2iwn")]
+[node name="PanelContainer" type="PanelContainer" parent="ModeContainer/OpcTagEditor" unique_id=667935780]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_q1ln2")
+
+[node name="MarginContainer" type="MarginContainer" parent="ModeContainer/OpcTagEditor/PanelContainer" unique_id=1213489199]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="HBoxContainer" type="HFlowContainer" parent="ModeContainer/OpcTagEditor/PanelContainer/MarginContainer" unique_id=1618227276]
+layout_mode = 2
+
+[node name="ServerPickerButton" parent="ModeContainer/OpcTagEditor/PanelContainer/MarginContainer/HBoxContainer" unique_id=343677299 instance=ExtResource("3_k2iwn")]
+unique_name_in_owner = true
 layout_mode = 2
 text = "Server"
 
-[node name="GroupPickerButton" parent="ModeContainer/OpcTagEditor" unique_id=404275983 instance=ExtResource("3_k2iwn")]
+[node name="SubscriptionPickerButton" parent="ModeContainer/OpcTagEditor/PanelContainer/MarginContainer/HBoxContainer" unique_id=404275983 instance=ExtResource("3_k2iwn")]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Server"
+text = "Group"
 
-[node name="TagPickerButton" parent="ModeContainer/OpcTagEditor" unique_id=918841053 instance=ExtResource("3_k2iwn")]
+[node name="TagPickerButton" parent="ModeContainer/OpcTagEditor/PanelContainer/MarginContainer/HBoxContainer" unique_id=918841053 instance=ExtResource("3_k2iwn")]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Server"
+text = "Tag"
+
+[node name="MarginContainer" type="MarginContainer" parent="ModeContainer/OpcTagEditor" unique_id=2073953015]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="BrowseButton" type="Button" parent="ModeContainer/OpcTagEditor/MarginContainer" unique_id=707234989]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Browse"
 
 [node name="OpcArrayEditor" type="VBoxContainer" parent="ModeContainer" unique_id=2103065743]
 unique_name_in_owner = true
