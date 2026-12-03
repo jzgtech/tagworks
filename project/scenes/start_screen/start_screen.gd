@@ -35,6 +35,7 @@ func _ready() -> void:
 		_close_button.pressed.connect(func() -> void: get_tree().quit(0))
 	_new_project_button.pressed.connect(_on_new_project_pressed)
 	_open_project_button.pressed.connect(_on_open_project_pressed)
+	_transfer_project_button.pressed.connect(_on_transfer_project_pressed)
 	_runtime_only_check_button.toggled.connect(func(toggled: bool) -> void: AppState.runtime_only.value = toggled)
 	_runtime_only_label.pressed.connect(func() -> void: AppState.runtime_only.value = not AppState.runtime_only.value)
 	AppState.runtime_only.connect_self_changed(
@@ -160,6 +161,9 @@ func _on_new_project_pressed() -> void:
 
 func _on_open_project_pressed() -> void:
 	IntentBus.open_project_dialog_requested.emit()
+
+func _on_transfer_project_pressed() -> void:
+	IntentBus.open_project_transfer_dialog_requested.emit()
 
 func _on_recent_project_open_requested(file_path: String) -> void:
 	IntentBus.open_project_requested.emit(file_path)

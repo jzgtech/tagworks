@@ -82,7 +82,7 @@ func is_desktop() -> bool:
 
 # Hardware states: Tells you if the code is executing on an actual mobile device architecture
 func is_running_on_macos_hardware() -> bool:
-	return OS.get_name() == "macOS"
+	return OS.get_name() == "macOS" and not OS.has_feature("force_mobile")
 
 func is_running_on_mobile_hardware() -> bool:
 	return is_mobile_hardware

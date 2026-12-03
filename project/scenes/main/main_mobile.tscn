@@ -66,6 +66,7 @@ size_flags_horizontal = 3
 
 [node name="Control" type="Control" parent="SafeAreaContainer" unique_id=658884589]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="MenuBar" parent="SafeAreaContainer/Control" unique_id=354118321 instance=ExtResource("8_l4mf0")]
 unique_name_in_owner = true

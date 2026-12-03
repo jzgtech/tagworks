@@ -30,8 +30,8 @@ const WINDOW_SCENES : Dictionary = {
 		"mobile": preload("res://scenes/dialogs/extension_manager/extension_manager.tscn")
 	},
 	"transfer": {
-		"desktop": preload("res://scenes/dialogs/project_transfer_dialog/project_transfer_dialog.tscn"),
-		"mobile": preload("res://scenes/dialogs/project_transfer_dialog/project_transfer_dialog.tscn")
+		"desktop": preload("res://scenes/dialogs/project_transfer_dialog/project_transfer_dialog_desktop.tscn"),
+		"mobile": preload("res://scenes/dialogs/project_transfer_dialog/project_transfer_dialog_mobile.tscn")
 	}
 }
 
@@ -162,6 +162,7 @@ func open_window(window_key: String, options: Dictionary = {}) -> Node:
 			window_instance.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 			window_instance.display_mode = FileDialog.DISPLAY_LIST
 			if OS.get_name() in ["Android", "iOS", "macOS"]:
+				LogManager.info("Using native file dialog")
 				window_instance.use_native_dialog = true
 		else:
 			var scene: PackedScene = _get_window_scene(window_key)

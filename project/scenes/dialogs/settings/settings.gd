@@ -5,14 +5,17 @@ extends Window
 @onready var device_name_edit: LineEdit = %DeviceNameLineEdit
 @onready var require_pin_switch: CheckButton = %RequirePINCheckButton
 
-@onready var close_button: Button = %CloseButton
-
 var _locale_codes: PackedStringArray = []
 
 func _ready() -> void:
 	close_requested.connect(_on_close_pressed)
-	if is_instance_valid(close_button):
+	
+	# Safely grab the close button only if this scene variant includes it
+	var close_button := get_node_or_null("%CloseButton") as Button
+	if close_button:
 		close_button.pressed.connect(_on_close_pressed)
+		# Uncomment the line below if you share one scene and want to auto-hide on desktop:
+		# close_button.visible = OS.get_name() in ["Android", "iOS"]
 
 	_populate_locales()
 	_sync_from_settings()
@@ -54,7 +57,8 @@ func _populate_locales() -> void:
 func _sync_from_settings() -> void:
 	_sync_locale_option()
 	network_transfer_switch.button_pressed = AppSettings.network_transfer_enabled.value
-	device_name_edit.text = AppSettings.device_name.value if AppSettings.has_method("device_name") else ""
+	require_pin_switch.button_pressed = AppSettings.require_pin_for_transfers.value
+	device_name_edit.text = AppSettings.device_name.value if "device_name" in AppSettings else ""
 
 func _sync_locale_option() -> void:
 	var current: String = AppSettings.preferred_locale.value
@@ -66,8 +70,8 @@ func _on_locale_selected(index: int) -> void:
 	var code: String = locale_option.get_item_metadata(index)
 	AppSettings.set_locale(code)
 
-func _on_network_transfer_toggled(pressed: bool) -> void:
-	AppSettings.set_network_transfer_enabled(pressed)
+func _on_network_transfer_toggled(toggled_on: bool) -> void:
+	AppSettings.set_network_transfer_enabled(toggled_on)
 
 func _on_device_name_submitted(new_text: String) -> void:
 	AppSettings.set_device_name(new_text.strip_edges())

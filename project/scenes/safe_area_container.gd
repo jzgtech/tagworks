@@ -1,9 +1,9 @@
 extends MarginContainer
 
-const BASE_MARGIN_LEFT: int   = 8
-const BASE_MARGIN_TOP: int    = 8
-const BASE_MARGIN_RIGHT: int  = 8
-const BASE_MARGIN_BOTTOM: int = 8
+const BASE_MARGIN_LEFT: int   = 16
+const BASE_MARGIN_TOP: int    = 16
+const BASE_MARGIN_RIGHT: int  = 16
+const BASE_MARGIN_BOTTOM: int = 16
 
 func _ready() -> void:
 	# Recalculate margins if the screen rotates or resizes

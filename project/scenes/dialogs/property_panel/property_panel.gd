@@ -65,7 +65,7 @@ func _load_widget(node: Node) -> void:
 		return
 
 	# 1. Clear any existing children inside %ContentSlot
-	for child in %ContentSlot.get_children():
+	for child: Node in %ContentSlot.get_children():
 		child.queue_free()
 
 	# 2. Search AppState.registered_widgets for the matching inspector_scene
