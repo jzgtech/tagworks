@@ -42,7 +42,7 @@ env:
     module_mono_enabled=no
     module_multiplayer_enabled=no
     module_navigation_enabled=no
-    module_noise_enabled=no
+    module_noise_enabled=yes
     module_openxr_enabled=no
     module_physics_3d_enabled=no
     module_raycast_enabled=no
@@ -60,13 +60,13 @@ env:
   # Flags applied ONLY to Export Templates (Editor needs these to run)
   SCONS_FLAGS_TEMPLATE: >-
     disable_3d=yes
-    disable_advanced_gui=yes
+    disable_advanced_gui=no
     module_jsonrpc_enabled=no
     module_mbedtls_enabled=no
     module_minizip_enabled=no
     module_regex_enabled=no
-    module_svg_enabled=no
-    module_zip_enabled=no
+    module_svg_enabled=yes
+    module_zip_enabled=yes
 
 jobs:
   # ── 1. Windows (Editor + Release Template) ──────────────────────────────────
