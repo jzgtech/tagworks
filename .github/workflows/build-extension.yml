@@ -63,13 +63,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: extension/godot-cpp
-          key: godot-cpp-${{ hashFiles('.gitmodules') }}
+          key: godot-cpp-${{ hashFiles('.gitmodules', 'extension/godot-cpp') }}
           restore-keys: |
             godot-cpp-
 
       - name: Checkout godot-cpp Submodule
-        if: steps.cache-godot-cpp.outputs.cache-hit != 'true'
         run: git submodule update --init --recursive
+
 
       # ── Cache GDExtension Build Objects ──────────────────────────────────────
 
@@ -103,8 +103,8 @@ jobs:
             platform=${{ matrix.platform }} \
             target=template_release \
             arch=${{ matrix.arch }} \
+            api_version=4.7 \
             $NDK_ARG
-
 
       # ── Verify Build Output ───────────────────────────────────────────────────
 
