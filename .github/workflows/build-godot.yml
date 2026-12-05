@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - '.github/godot-version.txt'
+      - '.github/workflows/build-godot.yml'
 
 permissions:
   actions: read
@@ -13,13 +14,9 @@ permissions:
 env:
   GODOT_VERSION: "4.7-stable"
   GODOT_REPO: "https://github.com"
-  
-  # Flags shared by BOTH the Editor and the Export Template
+
+  # Ultra-minimal 2D flags shared across all platforms and targets
   SCONS_FLAGS_COMMON: >-
-    platform=windows
-    arch=x86_64
-    d3d12=no
-    vulkan=no
     opengl3=yes
     use_lto=yes
     production=yes
@@ -60,7 +57,7 @@ env:
     module_websocket_enabled=no
     module_webxr_enabled=no
 
-  # Flags applied ONLY to the Export Template (Editor needs these to run)
+  # Flags applied ONLY to Export Templates (Editor needs these to run)
   SCONS_FLAGS_TEMPLATE: >-
     disable_3d=yes
     disable_advanced_gui=yes
@@ -72,14 +69,13 @@ env:
     module_zip_enabled=no
 
 jobs:
-  build-godot:
+  # ── 1. Windows (Editor + Release Template) ──────────────────────────────────
+  build-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
         with:
           lfs: true
-
-      # ── Python / SCons ────────────────────────────────────────────────────────
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -89,80 +85,193 @@ jobs:
       - name: Install SCons
         run: pip install scons
 
-      # ── Godot Source ──────────────────────────────────────────────────────────
-
       - name: Cache Godot Source
-        id: cache-godot-source
+        id: cache-source
         uses: actions/cache@v4
         with:
           path: ./godot-source
           key: godot-source-${{ env.GODOT_VERSION }}
 
       - name: Checkout Godot Source
-        if: steps.cache-godot-source.outputs.cache-hit != 'true'
-        run: |
-          git clone --depth 1 --branch ${{ env.GODOT_VERSION }} ${{ env.GODOT_REPO }} ./godot-source
+        if: steps.cache-source.outputs.cache-hit != 'true'
+        run: git clone --depth 1 --branch ${{ env.GODOT_VERSION }} ${{ env.GODOT_REPO }} ./godot-source
 
-      # ── Build Godot Editor ────────────────────────────────────────────────────
-
-      - name: Cache Godot Editor
-        id: cache-godot-editor
-        uses: actions/cache@v4
-        with:
-          path: ./godot-source/bin/godot.windows.editor.x86_64.exe
-          key: godot-editor-${{ env.GODOT_VERSION }}-${{ hashFiles('godot-source/**/*.cpp', 'godot-source/**/*.h') }}
-
-      - name: Build Godot Editor
-        if: steps.cache-godot-editor.outputs.cache-hit != 'true'
+      - name: Build Windows Editor
         working-directory: ./godot-source
-        run: scons target=editor -j4 ${{ env.SCONS_FLAGS_COMMON }}
+        run: scons platform=windows arch=x86_64 target=editor d3d12=no vulkan=no -j4 ${{ env.SCONS_FLAGS_COMMON }}
 
-      # ── Build Export Template ─────────────────────────────────────────────────
-
-      - name: Cache Godot Export Template
-        id: cache-godot-template
-        uses: actions/cache@v4
-        with:
-          path: ./godot-source/bin/godot.windows.template_release.x86_64.exe
-          key: godot-template-${{ env.GODOT_VERSION }}-${{ hashFiles('godot-source/**/*.cpp', 'godot-source/**/*.h') }}
-
-      - name: Build Godot Export Template
-        if: steps.cache-godot-template.outputs.cache-hit != 'true'
+      - name: Build Windows Release Template
         working-directory: ./godot-source
-        run: scons target=template_release -j4 ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
+        run: scons platform=windows arch=x86_64 target=template_release d3d12=no vulkan=no -j4 ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
 
-      # ── Verify Build Output ───────────────────────────────────────────────────
-
-      - name: Verify Build Output
-        run: |
-          Write-Host "=== Editor Binary ==="
-          if (Test-Path "./godot-source/bin/godot.windows.editor.x86_64.exe") {
-            Get-Item "./godot-source/bin/godot.windows.editor.x86_64.exe" | Select-Object Name, Length, LastWriteTime
-          } else {
-            Write-Host "ERROR: Editor binary not found!"
-            exit 1
-          }
-
-          Write-Host "=== Export Template Binary ==="
-          if (Test-Path "./godot-source/bin/godot.windows.template_release.x86_64.exe") {
-            Get-Item "./godot-source/bin/godot.windows.template_release.x86_64.exe" | Select-Object Name, Length, LastWriteTime
-          } else {
-            Write-Host "ERROR: Export template binary not found!"
-            exit 1
-          }
-
-      # ── Upload Artifacts ──────────────────────────────────────────────────────
-
-      - name: Upload Godot Editor Artifact
+      - name: Upload Windows Editor
         uses: actions/upload-artifact@v4
         with:
-          name: godot-editor-${{ env.GODOT_VERSION }}
+          name: godot-editor-windows-${{ env.GODOT_VERSION }}
           path: ./godot-source/bin/godot.windows.editor.x86_64.exe
           retention-days: 90
 
-      - name: Upload Godot Template Artifact
+      - name: Upload Windows Template
         uses: actions/upload-artifact@v4
         with:
-          name: godot-template-${{ env.GODOT_VERSION }}
+          name: godot-template-windows-${{ env.GODOT_VERSION }}
           path: ./godot-source/bin/godot.windows.template_release.x86_64.exe
           retention-days: 90
+
+  # ── 2. Linux (Release Template) ─────────────────────────────────────────────
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Linux Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential scons pkg-config libx11-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev libglu1-mesa-dev libasound2-dev libpulse-dev libudev-dev libxi-dev libxrandr-dev libwayland-dev
+
+      - name: Cache Godot Source
+        id: cache-source
+        uses: actions/cache@v4
+        with:
+          path: ./godot-source
+          key: godot-source-${{ env.GODOT_VERSION }}
+
+      - name: Checkout Godot Source
+        if: steps.cache-source.outputs.cache-hit != 'true'
+        run: git clone --depth 1 --branch ${{ env.GODOT_VERSION }} ${{ env.GODOT_REPO }} ./godot-source
+
+      - name: Build Linux Release Template
+        working-directory: ./godot-source
+        run: scons platform=linuxbsd arch=x86_64 target=template_release vulkan=no -j$(nproc) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
+
+      - name: Upload Linux Template
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-template-linux-${{ env.GODOT_VERSION }}
+          path: ./godot-source/bin/godot.linuxbsd.template_release.x86_64
+          retention-days: 90
+
+  # ── 3. Android (Release APK / AAR Templates) ────────────────────────────────
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install SCons
+        run: pip install scons
+
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
+        run: sdkmanager --install "ndk;26.3.11579264" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Cache Godot Source
+        id: cache-source
+        uses: actions/cache@v4
+        with:
+          path: ./godot-source
+          key: godot-source-${{ env.GODOT_VERSION }}
+
+      - name: Checkout Godot Source
+        if: steps.cache-source.outputs.cache-hit != 'true'
+        run: git clone --depth 1 --branch ${{ env.GODOT_VERSION }} ${{ env.GODOT_REPO }} ./godot-source
+
+      - name: Build Android arm64 & arm32 Libraries
+        working-directory: ./godot-source
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}/ndk/26.3.11579264
+        run: |
+          scons platform=android arch=arm64 target=template_release vulkan=no -j$(nproc) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
+          scons platform=android arch=arm32 target=template_release vulkan=no -j$(nproc) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
+
+      - name: Package Android APK Templates via Gradle
+        working-directory: ./godot-source/platform/android/java
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
+          ANDROID_NDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}/ndk/26.3.11579264
+        run: |
+          chmod +x gradlew
+          ./gradlew generateGodotTemplates
+
+      - name: Upload Android Templates
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-template-android-${{ env.GODOT_VERSION }}
+          path: |
+            ./godot-source/bin/android_release.apk
+            ./godot-source/bin/godot-lib.template_release.aar
+          retention-days: 90
+
+  # ── 4. macOS (Universal Release Template) ───────────────────────────────────
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Install SCons & Vulkan SDK (MoltenVK)
+        run: |
+          brew install scons
+
+      - name: Cache Godot Source
+        id: cache-source
+        uses: actions/cache@v4
+        with:
+          path: ./godot-source
+          key: godot-source-${{ env.GODOT_VERSION }}
+
+      - name: Checkout Godot Source
+        if: steps.cache-source.outputs.cache-hit != 'true'
+        run: git clone --depth 1 --branch ${{ env.GODOT_VERSION }} ${{ env.GODOT_REPO }} ./godot-source
+
+      - name: Install MoltenVK for macOS
+        working-directory: ./godot-source
+        run: |
+          chmod +x misc/scripts/install_vulkan_sdk_macos.sh
+          ./misc/scripts/install_vulkan_sdk_macos.sh
+
+      - name: Build macOS Universal Release Binary
+        working-directory: ./godot-source
+        run: |
+          scons platform=macos arch=x86_64 target=template_release vulkan=yes -j$(sysctl -n hw.ncpu) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
+          scons platform=macos arch=arm64 target=template_release vulkan=yes -j$(sysctl -n hw.ncpu) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
+          lipo -create bin/godot.macos.template_release.x86_64 bin/godot.macos.template_release.arm64 -output bin/godot.macos.template_release.universal
+
+      - name: Package macOS Template ZIP
+        working-directory: ./godot-source
+        run: |
+          cp -r misc/dist/macos_template.app ./macos_template.app
+          mkdir -p macos_template.app/Contents/MacOS
+          cp bin/godot.macos.template_release.universal macos_template.app/Contents/MacOS/godot_macos_release.universal
+          chmod +x macos_template.app/Contents/MacOS/godot_macos_release.universal
+          zip -q -9 -r bin/macos.zip macos_template.app
+
+      - name: Upload macOS Template
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-template-macos-${{ env.GODOT_VERSION }}
+          path: ./godot-source/bin/macos.zip
+          retention-days: 90
+
+  # ── 5. iOS / Xcode (Release Template) ───────────────────────────────────────
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Install SCons
+        run: brew install scons
+
+      - name: Cache Godot Source
+        id: cache-source
+        uses: actions/cache@v4
+        with:
+          path: ./godot-source
+          key: godot-source-${{ env.GODOT_VERSION }}
+
+      - name: Checkout Godot Source
+        if: steps.cache-source.outputs.cache-hit != 'true'
+        run: git clone --depth 1 --branch ${{ env.GODOT_VERSION }} ${{ env.GODOT_REPO }} ./godot-source
+
+      - name: Build iOS Device Binary & XCFramework
+        working-directory: ./godot-source
+        run: |
