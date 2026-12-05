@@ -1,4 +1,4 @@
-name: Build GDExtension
+name: Build GDExtension (Release)
 
 on:
   workflow_dispatch:
@@ -16,7 +16,31 @@ permissions:
 
 jobs:
   build-extension:
-    runs-on: windows-latest
+    name: Build (${{ matrix.platform }} - ${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            os: windows-latest
+            arch: x86_64
+          - platform: linux
+            os: ubuntu-latest
+            arch: x86_64
+          - platform: macos
+            os: macos-latest
+            arch: universal
+          - platform: android
+            os: ubuntu-latest
+            arch: arm64
+          - platform: android
+            os: ubuntu-latest
+            arch: x86_64
+          - platform: ios
+            os: macos-latest
+            arch: arm64
+
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +55,19 @@ jobs:
 
       - name: Install SCons
         run: pip install scons
+
+      # ── Platform Toolchains (Android NDK) ─────────────────────────────────────
+
+      - name: Setup Android SDK & NDK
+        if: matrix.platform == 'android'
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
+        if: matrix.platform == 'android'
+        shell: bash
+        run: |
+          sdkmanager --install "ndk;26.3.11579264"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/26.3.11579264" >> $GITHUB_ENV
 
       # ── Cache godot-cpp Submodule ─────────────────────────────────────────────
 
@@ -58,40 +95,42 @@ jobs:
             extension/godot-cpp/.sconsign.dblite
             extension/godot-cpp/bin/
             project/bin/
-          key: gdextension-${{ runner.os }}-${{ hashFiles('extension/godot_opcua/**/*.cpp', 'extension/godot_opcua/**/*.h', 'extension/godot-cpp/**/*.cpp', 'extension/godot-cpp/**/*.h') }}
+          key: gdextension-release-${{ matrix.platform }}-${{ matrix.arch }}-${{ hashFiles('extension/godot_opcua/**/*.cpp', 'extension/godot_opcua/**/*.h', 'extension/godot-cpp/**/*.cpp', 'extension/godot-cpp/**/*.h') }}
           restore-keys: |
-            gdextension-${{ runner.os }}-
+            gdextension-release-${{ matrix.platform }}-${{ matrix.arch }}-
 
       # ── Build GDExtension ─────────────────────────────────────────────────────
 
       - name: Build GDExtension
         if: steps.cache-gdextension.outputs.cache-hit != 'true'
         working-directory: ./extension/godot_opcua
-        env: 
+        shell: bash
+        env:
           PYTHONUTF8: "1"
         run: |
-          scons `
-            platform=windows `
-            target=template_debug `
-            arch=x86_64
+          scons \
+            platform=${{ matrix.platform }} \
+            target=template_release \
+            arch=${{ matrix.arch }}
 
       # ── Verify Build Output ───────────────────────────────────────────────────
 
       - name: Verify Build Output
+        shell: bash
         run: |
-          Write-Host "=== project/bin/ contents ==="
-          if (Test-Path "${{ github.workspace }}/project/bin") {
-            Get-ChildItem -Recurse "${{ github.workspace }}/project/bin"
-          } else {
-            Write-Host "ERROR: project/bin/ not found!"
+          echo "=== project/bin/ contents ==="
+          if [ -d "${{ github.workspace }}/project/bin" ]; then
+            find "${{ github.workspace }}/project/bin" -type f
+          else
+            echo "ERROR: project/bin/ not found!"
             exit 1
-          }
+          fi
 
       # ── Upload Artifact ───────────────────────────────────────────────────────
 
       - name: Upload GDExtension Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: godot-opcua-extension
+          name: godot-opcua-extension-${{ matrix.platform }}-${{ matrix.arch }}
           path: project/bin/
           retention-days: 90
