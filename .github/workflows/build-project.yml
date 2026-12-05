@@ -4,7 +4,7 @@ on:
   workflow_run:
     workflows:
       - "Build Godot"
-      - "Build GDExtension"
+      - "Build GDExtension (Release)"
     types:
       - completed
   workflow_dispatch:
@@ -14,68 +14,110 @@ permissions:
   contents: read
 
 env:
-  GODOT_VERSION: "4.7-stable"          # Tag format used in GitHub release URLs
-  GODOT_TEMPLATE_DIR: "4.7.stable"     # Folder format Godot expects locally
+  GODOT_VERSION: "4.7.2-stable"        # Must match build-godot.yml
+  GODOT_TEMPLATE_DIR: "4.7.2.stable"   # Folder format Godot expects locally
 
 jobs:
   build-project:
+    name: Export (${{ matrix.platform }})
     runs-on: windows-latest
     if: >
       github.event_name == 'workflow_dispatch' ||
       github.event.workflow_run.conclusion == 'success'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            preset: "win64"
+            output: "tagview.exe"
+          - platform: linux
+            preset: "linux"
+            output: "tagview.x86_64"
+          - platform: macos
+            preset: "macos"
+            output: "tagview.zip"
+          - platform: android
+            preset: "android"
+            output: "tagview.apk"
+          - platform: ios
+            preset: "ios"
+            output: "tagview.ipa"
+
     steps:
       - uses: actions/checkout@v4
         with:
           lfs: true
 
-      # ── Download Godot Editor ─────────────────────────────────────────────────
-
+      # ── Download custom Godot Editor (Windows only, runs all exports) ─────────
       - name: Download Godot Editor Artifact
         uses: dawidd6/action-download-artifact@v7
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           workflow: build-godot.yml
-          name: godot-editor-${{ env.GODOT_VERSION }}
+          workflow_conclusion: success
+          name: godot-editor-windows-${{ env.GODOT_VERSION }}
           path: ./godot/
           if_no_artifact_found: fail
 
-      # ── Download Official Export Templates (.tpz) ─────────────────────────────
-
-      - name: Download Godot Export Templates (.tpz)
-        shell: pwsh
-        run: |
-          $url = "https://github.com/godotengine/godot/releases/download/${{ env.GODOT_VERSION }}/Godot_v${{ env.GODOT_VERSION }}_export_templates.tpz"
-          Invoke-WebRequest -Uri $url -OutFile "templates.tpz"
-
-      - name: Upload TPZ as Artifact
-        uses: actions/upload-artifact@v4
+      # ── Download custom export template for this platform ─────────────────────
+      - name: Download Custom Export Template (${{ matrix.platform }})
+        uses: dawidd6/action-download-artifact@v7
         with:
-          name: godot-export-templates-${{ env.GODOT_VERSION }}
-          path: templates.tpz
-          retention-days: 7
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          workflow: build-godot.yml
+          workflow_conclusion: success
+          name: godot-template-${{ matrix.platform }}-${{ env.GODOT_VERSION }}
+          path: ./godot-template/
+          if_no_artifact_found: fail
 
-      - name: Install Export Templates
+      - name: Install Custom Export Template
         shell: pwsh
         run: |
           $templateDir = "$env:APPDATA/Godot/export_templates/${{ env.GODOT_TEMPLATE_DIR }}"
           New-Item -ItemType Directory -Force -Path $templateDir | Out-Null
-          Expand-Archive -Path "templates.tpz" -DestinationPath "$env:TEMP/godot_templates" -Force
-          Copy-Item "$env:TEMP/godot_templates/templates/*" $templateDir -Recurse -Force
 
-      # ── Download GDExtension ──────────────────────────────────────────────────
+          switch ("${{ matrix.platform }}") {
+            "windows" { Copy-Item "./godot-template/godot.windows.template_release.x86_64.exe" "$templateDir/windows_release_x86_64.exe" -Force }
+            "linux"   { Copy-Item "./godot-template/godot.linuxbsd.template_release.x86_64"    "$templateDir/linux_release.x86_64" -Force }
+            "macos"   { Copy-Item "./godot-template/macos.zip"                                 "$templateDir/macos.zip" -Force }
+            "android" { Copy-Item "./godot-template/android_release.apk"                       "$templateDir/android_release.apk" -Force }
+            "ios"     { Copy-Item "./godot-template/ios.zip"                                   "$templateDir/ios.zip" -Force }
+          }
 
-      - name: Download GDExtension Artifact
+          # Version marker required by the editor
+          Set-Content -Path "$templateDir/version.txt" -Value "${{ env.GODOT_TEMPLATE_DIR }}" -NoNewline
+
+      # ── Download GDExtension binaries for this platform ───────────────────────
+      - name: Download GDExtension Artifacts (${{ matrix.platform }})
         uses: dawidd6/action-download-artifact@v7
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           workflow: build-extension.yml
-          name: godot-opcua-extension
-          path: ./bin/
+          workflow_conclusion: success
+          name: godot-opcua-extension-${{ matrix.platform }}-.*
+          name_is_regexp: true
+          path: ./ext-download/
           if_no_artifact_found: fail
 
-      # ── Diagnose Environment ──────────────────────────────────────────────────
+      - name: Merge GDExtension Files into project/bin
+        shell: pwsh
+        run: |
+          $dest = "${{ github.workspace }}/project/bin"
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
 
+          # Regex downloads may be placed in one sub-folder per artifact
+          Get-ChildItem ./ext-download -Directory | ForEach-Object {
+            Copy-Item "$($_.FullName)/*" $dest -Recurse -Force
+          }
+          # ...or directly in the target folder
+          Get-ChildItem ./ext-download -File | ForEach-Object {
+            Copy-Item $_.FullName $dest -Force
+          }
+
+      # ── Diagnose Environment ──────────────────────────────────────────────────
       - name: Diagnose Environment
+        shell: pwsh
         run: |
           Write-Host "=== Godot Binary ==="
           Get-ChildItem ./godot/
@@ -84,61 +126,66 @@ jobs:
           $templateDir = "$env:APPDATA/Godot/export_templates/${{ env.GODOT_TEMPLATE_DIR }}"
           if (Test-Path $templateDir) {
             Get-ChildItem $templateDir
+            Get-Content "$templateDir/version.txt"
           } else {
-            Write-Host "ERROR: Template directory missing!"
+            Write-Error "Template directory missing!"
+            exit 1
           }
 
           Write-Host "=== GDExtension Files ==="
-          Get-ChildItem -Recurse ${{ github.workspace }}/project/bin/
+          Get-ChildItem -Recurse "${{ github.workspace }}/project/bin/"
 
           Write-Host "=== export_presets.cfg ==="
-          Get-Content ${{ github.workspace }}/project/export_presets.cfg
+          Get-Content "${{ github.workspace }}/project/export_presets.cfg"
 
           Write-Host "=== godot_opcua.gdextension ==="
-          Get-Content ${{ github.workspace }}/project/bin/godot_opcua.gdextension
+          Get-Content "${{ github.workspace }}/project/bin/godot_opcua.gdextension"
 
       # ── Export Project ────────────────────────────────────────────────────────
-
-      - name: Export Project
+      - name: Export Project (${{ matrix.platform }})
+        shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path ${{ github.workspace }}/build
+          $outDir = "${{ github.workspace }}/build/${{ matrix.platform }}"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
           $env:GODOT_DEBUG_GDEXTENSION = "1"
           ./godot/godot.windows.editor.x86_64.exe `
             --headless `
-            --path ${{ github.workspace }}/project `
-            --export-debug "win64" `
-            ${{ github.workspace }}/build/tagview.exe 2>&1 | Tee-Object -FilePath "${{ github.workspace }}/godot_log.txt"
+            --path "${{ github.workspace }}/project" `
+            --export-release "${{ matrix.preset }}" `
+            "$outDir/${{ matrix.output }}" 2>&1 | Tee-Object -FilePath "${{ github.workspace }}/godot_log.txt"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Godot Log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Godot Export Log
+          name: Godot Export Log - ${{ matrix.platform }}
           path: ${{ github.workspace }}/godot_log.txt
 
-      # ── Compress & Upload ─────────────────────────────────────────────────────
-
+      # ── Compress (Windows only) ───────────────────────────────────────────────
       - name: Install UPX
+        if: matrix.platform == 'windows'
         run: choco install upx -y
 
       - name: Compress Executable Only (Side-by-Side Configuration)
+        if: matrix.platform == 'windows'
+        shell: pwsh
         run: |
-          $buildDir = "${{ github.workspace }}/build"
-
-          if (Test-Path "$buildDir/tagview.exe") {
-              Write-Host "Compressing engine runner..."
-              upx --best --lzma "$buildDir/tagview.exe"
-              Write-Host "SUCCESS: Executable compressed. Keeping tagview.pck side-by-side."
+          $exe = "${{ github.workspace }}/build/windows/${{ matrix.output }}"
+          if (Test-Path $exe) {
+              upx --best --lzma $exe
+              Write-Host "SUCCESS: Executable compressed. Keeping .pck side-by-side."
           } else {
-              Write-Error "ERROR: tagview.exe not found!"
+              Write-Error "ERROR: $exe not found!"
               exit 1
           }
 
+      # ── Upload ────────────────────────────────────────────────────────────────
       - name: List Build Directory Contents
-        run: Get-ChildItem -Recurse ${{ github.workspace }}/build
+        run: Get-ChildItem -Recurse "${{ github.workspace }}/build/${{ matrix.platform }}"
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Client - win64
-          path: ${{ github.workspace }}/build/
+          name: Client - ${{ matrix.platform }}
+          path: ${{ github.workspace }}/build/${{ matrix.platform }}/

@@ -160,6 +160,8 @@ else:
         "-Wno-unused-parameter", "-Wno-unused-variable",
         "-Wno-unused-function",  "-Wno-missing-field-initializers",
         "-Wno-implicit-fallthrough", "-Wno-type-limits", "-Wno-pedantic",
+        "-Wno-discarded-qualifiers",
+        "-Wno-incompatible-pointer-types-discards-qualifiers",
     ])
 
     # SO_REUSEPORT handling. Key off the TARGET platform, not the host:

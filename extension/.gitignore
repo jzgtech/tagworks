@@ -1,0 +1,57 @@
+# ==============================================================================
+# SCons Build System Artifacts
+# ==============================================================================
+.sconsign.dblite
+.scons_node_count
+.sconf_temp/
+config.log
+
+# ==============================================================================
+# Intermediate Object & Compiler Files (extension/godot_opcua/ & godot-cpp/)
+# ==============================================================================
+# Linux / macOS / Android / iOS objects & archives
+*.o
+*.os
+*.lo
+*.a
+*.la
+
+# Windows MSVC objects, symbols & linker artifacts
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.idb
+*.res
+
+# ==============================================================================
+# Compiled Extension Binaries & Bundles (project/bin/)
+# ==============================================================================
+# Ignore all compiled binaries inside project/bin/ while preserving
+# your .gdextension configuration file (if tracked there)
+project/bin/*
+!project/bin/*.gdextension
+
+# Explicit binary patterns (fallback if built elsewhere)
+*.dll
+*.so
+*.dylib
+*.wasm
+*.xcframework/
+
+# ==============================================================================
+# Godot Engine & Editor Files (project/)
+# ==============================================================================
+.godot/
+*.import
+export.cfg
+export_credentials.cfg
+
+# ==============================================================================
+# Python & OS / IDE Noise
+# ==============================================================================
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
