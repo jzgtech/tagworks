@@ -180,6 +180,65 @@ jobs:
               exit 1
           }
 
+      # ── Smoke Test (Windows only) ─────────────────────────────────────────────
+      - name: Smoke Test Exported Client
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          $exe = "${{ github.workspace }}/build/windows/${{ matrix.output }}"
+          $log = "${{ github.workspace }}/smoke_test_log.txt"
+
+          if (-not (Test-Path $exe)) {
+            Write-Error "Executable not found: $exe"
+            exit 1
+          }
+
+          # Run from the build folder so the .pck is found side-by-side
+          $proc = Start-Process -FilePath $exe `
+            -ArgumentList "--headless", "--quit-after", "60" `
+            -WorkingDirectory (Split-Path $exe) `
+            -RedirectStandardOutput $log `
+            -RedirectStandardError "$log.err" `
+            -PassThru -NoNewWindow
+
+          if (-not $proc.WaitForExit(60000)) {
+            $proc.Kill()
+            Get-Content $log, "$log.err" -ErrorAction SilentlyContinue
+            Write-Error "Smoke test timed out after 60 seconds."
+            exit 1
+          }
+
+          # Merge stdout and stderr into one log
+          Get-Content "$log.err" -ErrorAction SilentlyContinue | Add-Content $log
+          Get-Content $log
+
+          $patterns = "SCRIPT ERROR|Parse Error|Compile Error|Failed to load script|Failed to instantiate an autoload"
+          $errors = Select-String -Path $log -Pattern $patterns
+
+          if ($errors) {
+            Write-Host "`n=== Errors detected ==="
+            $errors | ForEach-Object { Write-Host $_.Line }
+            Write-Error "Smoke test failed: $($errors.Count) error line(s) found."
+            exit 1
+          }
+
+          if ($proc.ExitCode -ne 0) {
+            Write-Error "Smoke test failed: exit code $($proc.ExitCode)."
+            exit 1
+          }
+
+          Write-Host "SUCCESS: Client started without script errors."
+
+      - name: Upload Smoke Test Log
+        if: always() && matrix.platform == 'windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Smoke Test Log - ${{ matrix.platform }}
+          path: |
+            ${{ github.workspace }}/smoke_test_log.txt
+            ${{ github.workspace }}/smoke_test_log.txt.err
+          if-no-files-found: ignore
+
       # ── Upload ────────────────────────────────────────────────────────────────
       - name: List Build Directory Contents
         run: Get-ChildItem -Recurse "${{ github.workspace }}/build/${{ matrix.platform }}"
