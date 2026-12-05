@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 env:
-  GODOT_VERSION: "4.7-stable"
-  GODOT_REPO: "https://github.com"
+  GODOT_VERSION: "4.7.2-stable"
+  GODOT_REPO: "https://github.com/godotengine/godot"
 
   # Ultra-minimal 2D flags shared across all platforms and targets
   SCONS_FLAGS_COMMON: >-
