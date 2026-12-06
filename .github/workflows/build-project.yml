@@ -35,13 +35,13 @@ jobs:
             preset: "linux"
             output: "tagview.x86_64"
           - platform: macos
-            preset: "macos"
+            preset: "macOS"
             output: "tagview.zip"
           - platform: android
-            preset: "android"
+            preset: "Android"
             output: "tagview.apk"
           - platform: ios
-            preset: "ios"
+            preset: "iOS"
             output: "tagview.ipa"
 
     steps:
