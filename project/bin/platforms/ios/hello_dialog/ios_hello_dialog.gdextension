@@ -1,0 +1,12 @@
+[configuration]
+entry_symbol = "hello_dialog_entry_init"
+compatibility_minimum = "4.2"
+
+[libraries]
+ios.debug = "res://bin/platforms/ios/hello_dialog/addons/ios_hello_dialog/bin/NativeHelloDialog.xcframework"
+ios.release = "res://bin/platforms/ios/hello_dialog/addons/ios_hello_dialog/NativeHelloDialog.xcframework"
+
+[dependencies]
+ios.arm64 = {
+	"res://bin/platforms/ios/hello_dialog/addons/ios_hello_dialog/bin/NativeHelloDialog.xcframework": ""
+}

@@ -170,6 +170,22 @@ jobs:
             Copy-Item $_.FullName $dest -Force
           }
 
+      # ── Decode Android Release Keystore ──────────────────────────────────────
+      - name: Decode Android Release Keystore
+        if: matrix.preset == 'android'
+        shell: pwsh
+        run: |
+          $keystoreDir = Join-Path $env:RUNNER_TEMP "keystore"
+          $keystorePath = Join-Path $keystoreDir "release.keystore"
+          New-Item -ItemType Directory -Force -Path $keystoreDir | Out-Null
+
+          $bytes = [Convert]::FromBase64String("${{ secrets.ANDROID_KEYSTORE_BASE64 }}")
+          [IO.File]::WriteAllBytes($keystorePath, $bytes)
+
+          "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$keystorePath" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "GODOT_ANDROID_KEYSTORE_RELEASE_USER=${{ secrets.ANDROID_KEYSTORE_ALIAS }}" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" | Out-File -FilePath $env:GITHUB_ENV -Append
+
       # ── Export Project ───────────────────────────────────────────────────────
       - name: Export Project (${{ matrix.preset }})
         shell: pwsh
