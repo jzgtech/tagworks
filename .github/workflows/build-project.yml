@@ -1,6 +1,9 @@
 name: Build Project
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_run:
     workflows:
       - "Build Godot"
@@ -13,10 +16,15 @@ on:
         description: "Override version (optional, e.g. 1.0.0)"
         required: false
         type: string
+      publish_release:
+        description: "Publish a GitHub Release from this run?"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 env:
   GODOT_VERSION: "4.7.2-stable"
@@ -227,3 +235,72 @@ jobs:
             Write-Error "Smoke test timed out after 60 seconds."
             exit 1
           }
+
+      # ── Package Build into tagworks-<version>-<architecture>.zip ───────────────
+      - name: Package Build Archive (${{ matrix.preset }})
+        shell: pwsh
+        run: |
+          $buildDir = "${{ github.workspace }}/build/${{ matrix.preset }}"
+          $distDir  = "${{ github.workspace }}/dist"
+          New-Item -ItemType Directory -Force -Path $distDir | Out-Null
+
+          $archiveName = "tagworks-$env:APP_VERSION-${{ matrix.arch_label }}.zip"
+          $archivePath = "$distDir/$archiveName"
+
+          if ("${{ matrix.ext }}" -eq ".zip") {
+            # macOS already exports as a .zip with Unix +x permissions intact
+            Copy-Item "$buildDir/$env:OUTPUT_FILENAME" $archivePath -Force
+          } else {
+            # Bundles .exe/.x86_64 + side-by-side .pck (or .apk/.ipa) into one zip
+            Compress-Archive -Path "$buildDir/*" -DestinationPath $archivePath -Force
+          }
+
+          Write-Host "Packaged release asset: $archivePath"
+
+      # ── Upload Packaged Asset as Workflow Artifact ───────────────────────────
+      - name: Upload Build Artifact (${{ matrix.preset }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: tagworks-${{ env.APP_VERSION }}-${{ matrix.arch_label }}
+          path: ${{ github.workspace }}/dist/tagworks-${{ env.APP_VERSION }}-${{ matrix.arch_label }}.zip
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build-project
+    runs-on: ubuntu-latest
+    if: >
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+
+    steps:
+      - name: Download All Packaged Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: tagworks-*
+          merge-multiple: true
+          path: ./release-assets/
+
+      - name: Verify Release Assets
+        run: ls -lh ./release-assets/
+
+      - name: Resolve Release Tag
+        id: tag
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            echo "name=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          elif [ -n "${{ inputs.version }}" ]; then
+            echo "name=v${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=v0.0.0-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: "Tagworks ${{ steps.tag.outputs.name }}"
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(steps.tag.outputs.name, '-') }}
+          files: ./release-assets/*.zip
