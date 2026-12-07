@@ -289,16 +289,6 @@ jobs:
       (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
 
     steps:
-      - name: Download All Packaged Artifacts
-        uses: actions/download-artifact@v4
-        with:
-          pattern: tagworks-*
-          merge-multiple: true
-          path: ./release-assets/
-
-      - name: Verify Release Assets
-        run: ls -lh ./release-assets/
-
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -332,6 +322,16 @@ jobs:
           echo "Resolved version from $project_file: $clean_version (tag: $tag_name)"
           echo "version=$clean_version" >> "$GITHUB_OUTPUT"
           echo "name=$tag_name" >> "$GITHUB_OUTPUT"
+
+      - name: Download All Packaged Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: tagworks-*
+          merge-multiple: true
+          path: ./release-assets/
+
+      - name: Verify Release Assets
+        run: ls -lh ./release-assets/
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
