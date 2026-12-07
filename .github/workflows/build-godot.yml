@@ -69,7 +69,7 @@ env:
     module_zip_enabled=yes
 
 jobs:
-  # ── 1. Windows (Editor + Release Template) ──────────────────────────────────
+  # ── 1. Windows (Editor + Release Templates: x86_64 & arm64) ───────────────
   build-windows:
     runs-on: windows-latest
     steps:
@@ -85,6 +85,12 @@ jobs:
       - name: Install SCons
         run: pip install scons
 
+      - name: Set up MSVC arm64 environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: arm64
+          host_arch: amd64
+
       - name: Cache Godot Source
         id: cache-source
         uses: actions/cache@v4
@@ -96,26 +102,38 @@ jobs:
         if: steps.cache-source.outputs.cache-hit != 'true'
         run: git clone --depth 1 --branch ${{ env.GODOT_VERSION }} ${{ env.GODOT_REPO }} ./godot-source
 
-      - name: Build Windows Editor
+      - name: Build Windows x86_64 Editor & Release Template
         working-directory: ./godot-source
-        run: scons platform=windows arch=x86_64 target=editor d3d12=no vulkan=no -j4 ${{ env.SCONS_FLAGS_COMMON }}
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvarsall.bat" x64
+          scons platform=windows arch=x86_64 target=editor d3d12=no vulkan=no -j4 %SCONS_FLAGS_COMMON%
+          scons platform=windows arch=x86_64 target=template_release d3d12=no vulkan=no -j4 %SCONS_FLAGS_COMMON% %SCONS_FLAGS_TEMPLATE%
 
-      - name: Build Windows Release Template
+      - name: Build Windows arm64 Editor & Release Template
         working-directory: ./godot-source
-        run: scons platform=windows arch=x86_64 target=template_release d3d12=no vulkan=no -j4 ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvarsall.bat" amd64_arm64
+          scons platform=windows arch=arm64 target=editor d3d12=no vulkan=no -j4 %SCONS_FLAGS_COMMON%
+          scons platform=windows arch=arm64 target=template_release d3d12=no vulkan=no -j4 %SCONS_FLAGS_COMMON% %SCONS_FLAGS_TEMPLATE%
 
-      - name: Upload Windows Editor
+      - name: Upload Windows x86_64 Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: godot-editor-windows-${{ env.GODOT_VERSION }}
-          path: ./godot-source/bin/godot.windows.editor.x86_64.exe
+          name: godot-windows-x86_64-${{ env.GODOT_VERSION }}
+          path: |
+            ./godot-source/bin/godot.windows.editor.x86_64.exe
+            ./godot-source/bin/godot.windows.template_release.x86_64.exe
           retention-days: 90
 
-      - name: Upload Windows Template
+      - name: Upload Windows arm64 Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: godot-template-windows-${{ env.GODOT_VERSION }}
-          path: ./godot-source/bin/godot.windows.template_release.x86_64.exe
+          name: godot-windows-arm64-${{ env.GODOT_VERSION }}
+          path: |
+            ./godot-source/bin/godot.windows.editor.arm64.exe
+            ./godot-source/bin/godot.windows.template_release.arm64.exe
           retention-days: 90
 
   # ── 2. Linux (Release Template) ─────────────────────────────────────────────
@@ -262,7 +280,3 @@ jobs:
       - name: Checkout Godot Source
         if: steps.cache-source.outputs.cache-hit != 'true'
         run: git clone --depth 1 --branch ${{ env.GODOT_VERSION }} ${{ env.GODOT_REPO }} ./godot-source
-
-      - name: Build iOS Device Binary & XCFramework
-        working-directory: ./godot-source
-        run: |
