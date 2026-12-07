@@ -341,4 +341,4 @@ jobs:
           generate_release_notes: true
           draft: false
           prerelease: ${{ contains(steps.tag.outputs.version, '-') }}
-          files: ./release-assets/*.zip
+          files: release-assets/*.zip
