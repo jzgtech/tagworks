@@ -300,13 +300,19 @@ jobs:
       - name: Resolve Release Tag
         id: tag
         run: |
-          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            echo "name=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
-          elif [ -n "${{ inputs.version }}" ]; then
-            echo "name=v${{ inputs.version }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "name=v0.0.0-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          project_file="${{ github.workspace }}/project/project.godot"
+          if [ ! -f "$project_file" ]; then
+            echo "Error: Could not find project.godot at $project_file" >&2
+            exit 1
           fi
+
+          version=$(sed -n 's/^config\/version="\([^"]*\)"/\1/p' "$project_file" | head -n 1 | tr -d '[:space:]')
+          if [ -z "$version" ]; then
+            echo "Error: Could not find a non-empty config/version in $project_file" >&2
+            exit 1
+          fi
+
+          echo "name=$version" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
