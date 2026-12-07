@@ -18,9 +18,3 @@ TagWorks enables engineers to rapidly build interactive canvases using live OPC 
 - **Reusable Widget Layouts** — Save and standardize custom layouts to accelerate future deployments.
 - **Mobile-Ready Monitoring** — Access and monitor equipment workflows seamlessly across desktop and mobile devices.
 - **Lightweight Workflow** — Prototype and test process data without heavy SCADA/HMI overhead.
-
-## Getting Started
-
-1. Open [tagworks.jzgtech.com](https://tagworks.jzgtech.com) in your desktop or mobile browser.
-2. Connect to your OPC UA server endpoint.
-3. Drag widgets onto the canvas and bind them to live tags.
