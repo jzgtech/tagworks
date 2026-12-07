@@ -324,16 +324,19 @@ jobs:
             exit 1
           fi
 
-          tag_name="v${version#v}"
-          echo "Resolved release tag from $project_file: $tag_name"
+          clean_version="${version#v}"
+          tag_name="v${clean_version}"
+
+          echo "Resolved version from $project_file: $clean_version (tag: $tag_name)"
+          echo "version=$clean_version" >> "$GITHUB_OUTPUT"
           echo "name=$tag_name" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.name }}
-          name: "Tagworks ${{ steps.tag.outputs.name }}"
+          name: "Tagworks ${{ steps.tag.outputs.version }}"
           generate_release_notes: true
           draft: false
-          prerelease: ${{ contains(steps.tag.outputs.name, '-') }}
+          prerelease: ${{ contains(steps.tag.outputs.version, '-') }}
           files: ./release-assets/*.zip
