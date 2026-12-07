@@ -21,11 +21,6 @@ const MAIN_MOBILE : String = "res://scenes/main/main_mobile.tscn"
 var _dragging: bool = false
 var _drag_offset: Vector2i
 
-
-signal dismissed(action_name: String)
-
-var _bridge: Object = null
-
 ## True while a new/open/recent-open operation is pending, so we don't
 ## allow overlapping requests or launch the main scene prematurely.
 var _project_operation_pending: bool = false
@@ -35,19 +30,6 @@ func _ready() -> void:
 		var texture: GradientTexture2D = _texture_rect.texture as GradientTexture2D
 		texture.fill_from = Vector2(0.0, 0.0)
 		_close_button.visible = false
-		
-	var os_name := OS.get_name()
-	var class_found := ClassDB.class_exists("NativeHelloDialog")
-	print("[NativeHelloDialog] OS.get_name()=", os_name, " | class_exists=", class_found)
-
-	if os_name == "iOS" and class_found:
-		_bridge = ClassDB.instantiate("NativeHelloDialog")
-		print("[NativeHelloDialog] instantiated=", _bridge != null)
-		if _bridge != null:
-			var connected: bool = _bridge.dialog_dismissed.connect(_on_native_dialog_dismissed)
-			print("[NativeHelloDialog] signal connect result=", connected)
-	else:
-		push_warning("[NativeHelloDialog] Skipping native bridge (expected iOS and registered class).")
 
 	if is_instance_valid(_close_button):
 		_close_button.pressed.connect(func() -> void: get_tree().quit(0))
@@ -181,24 +163,7 @@ func _on_open_project_pressed() -> void:
 	IntentBus.open_project_dialog_requested.emit()
 
 func _on_transfer_project_pressed() -> void:
-	if _bridge != null:
-		_bridge.call("show_hello_dialog", "Hello from UIKit", "Hello World from a native iOS dialog!")
-	else:
-		var fallback := AcceptDialog.new()
-		fallback.title = "Hello (Fallback)"
-		fallback.dialog_text = "Hello World! (Native UIKit runs on iOS builds.)"
-		fallback.confirmed.connect(func() -> void:
-			dismissed.emit("ok")
-			_on_native_dialog_dismissed("ok")
-		)
-		add_child(fallback)
-		fallback.popup_centered()
-	#IntentBus.open_project_transfer_dialog_requested.emit()
-
-
-func _on_native_dialog_dismissed(action_name: String) -> void:
-	print("Dialog closed with action: ", action_name)
-	dismissed.emit(action_name)
+	IntentBus.open_project_transfer_dialog_requested.emit()
 
 func _on_recent_project_open_requested(file_path: String) -> void:
 	IntentBus.open_project_requested.emit(file_path)
