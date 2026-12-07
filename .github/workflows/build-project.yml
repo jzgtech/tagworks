@@ -334,10 +334,11 @@ jobs:
           echo "name=$tag_name" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.tag.outputs.name }}
           name: "Tagworks ${{ steps.tag.outputs.version }}"
+          working_directory: release-assets
           generate_release_notes: true
           draft: false
           prerelease: ${{ contains(steps.tag.outputs.version, '-') }}
