@@ -324,8 +324,9 @@ jobs:
             exit 1
           fi
 
-          echo "Resolved version from $project_file: $version"
-          echo "name=$version" >> "$GITHUB_OUTPUT"
+          tag_name="v${version#v}"
+          echo "Resolved release tag from $project_file: $tag_name"
+          echo "name=$tag_name" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
