@@ -1,14 +1,25 @@
 # TagWorks
 
-TagWorks is a visual, mobile-ready, OPC UA workspace that enables engineers to rapidly create interactive canvases using live OPC UA tags and reusable widgets.
+**Visual, mobile-ready OPC UA workspace for industrial automation.**
+[tagworks.jzgtech.com](https://tagworks.jzgtech.com)
 
-Build dashboards, test process data, monitor equipment, and prototype operator interfaces through a drag-and-drop environment designed for industrial automation. TagWorks simplifies connecting, organizing, and visualizing OPC UA data without the complexity of traditional SCADA or HMI development tools.
+---
 
-## Features
+## Overview
 
-- OPC UA client connectivity
-- Drag-and-drop widget canvas
-- Live tag visualization
-- Reusable widget layouts
-- Real-time process monitoring
-- Lightweight engineering workflow
+TagWorks enables engineers to rapidly build interactive canvases using live OPC UA tags and reusable widgets. Design dashboards, test process data, monitor equipment, and prototype operator interfaces in a drag-and-drop environment—without the complexity of traditional SCADA or HMI development tools.
+
+## Key Features
+
+- **OPC UA Client Connectivity** — Connect directly to live industrial data sources with minimal setup.
+- **Drag-and-Drop Canvas** — Assemble, organize, and resize interface elements visually.
+- **Live Tag Visualization** — Map real-time process data directly to interactive UI components.
+- **Reusable Widget Layouts** — Save and standardize custom layouts to accelerate future deployments.
+- **Mobile-Ready Monitoring** — Access and monitor equipment workflows seamlessly across desktop and mobile devices.
+- **Lightweight Workflow** — Prototype and test process data without heavy SCADA/HMI overhead.
+
+## Getting Started
+
+1. Open [tagworks.jzgtech.com](https://tagworks.jzgtech.com) in your desktop or mobile browser.
+2. Connect to your OPC UA server endpoint.
+3. Drag widgets onto the canvas and bind them to live tags.
