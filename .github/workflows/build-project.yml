@@ -341,10 +341,7 @@ jobs:
           generate_release_notes: true
           draft: false
           prerelease: ${{ contains(steps.tag.outputs.version, '-') }}
-          working_directory: release-assets
           fail_on_unmatched_files: true
           files: |
-            tagworks-${{ steps.tag.outputs.version }}-android.zip
-            tagworks-${{ steps.tag.outputs.version }}-linux_x86_64.zip
-            tagworks-${{ steps.tag.outputs.version }}-macos_universal.zip
-            tagworks-${{ steps.tag.outputs.version }}-windows_x86_64.zip
+            release-assets/*.zip
+            release-assets/**/*.zip
