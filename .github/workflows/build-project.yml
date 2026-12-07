@@ -77,26 +77,23 @@ jobs:
         with:
           lfs: true
 
-      # ── Resolve Version (Input > Git Tag > project.godot > Dev SHA) ──────────
+      # ── Resolve Version (from project.godot) ──────────────────────────────────
       - name: Resolve Build Version
         shell: pwsh
         run: |
-          $version = "${{ inputs.version }}"
-
-          if (-not $version -and $env:GITHUB_REF_TYPE -eq "tag") {
-            $version = $env:GITHUB_REF_NAME -replace '^v', ''
+          $projectFile = "${{ github.workspace }}/project/project.godot"
+          if (-not (Test-Path $projectFile)) {
+            throw "Could not find project.godot at $projectFile"
           }
 
-          if (-not $version -and (Test-Path "${{ github.workspace }}/project/project.godot")) {
-            $match = Select-String -Path "${{ github.workspace }}/project/project.godot" -Pattern 'config/version="([^"]+)"'
-            if ($match) {
-              $version = $match.Matches.Groups[1].Value
-            }
+          $match = Select-String -Path $projectFile -Pattern 'config/version="([^"]+)"'
+          if (-not $match) {
+            throw "Could not find config/version in $projectFile"
           }
 
+          $version = $match.Matches.Groups[1].Value.Trim()
           if (-not $version) {
-            $shortSha = $env:GITHUB_SHA.Substring(0, 7)
-            $version = "0.0.0-$shortSha"
+            throw "config/version in $projectFile is empty"
           }
 
           $outputName = "tagworks-$version-${{ matrix.arch_label }}${{ matrix.ext }}"
