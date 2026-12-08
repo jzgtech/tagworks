@@ -337,7 +337,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.tag.outputs.name }}
-          name: "Tagworks ${{ steps.tag.outputs.version }}"
+          name: "TagWorks ${{ steps.tag.outputs.version }}"
           generate_release_notes: true
           draft: false
           prerelease: ${{ contains(steps.tag.outputs.version, '-') }}
