@@ -149,7 +149,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           workflow: build-extension.yml
           workflow_conclusion: success
-          name: godot-opcua-extension-${{ matrix.ext_platform }}-.*
+          name: godot-opcua-extension-${{ matrix.ext_platform }}
           name_is_regexp: true
           path: ./ext-download/
           if_no_artifact_found: fail
