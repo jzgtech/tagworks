@@ -116,19 +116,24 @@ jobs:
           call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvarsall.bat" amd64_arm64
           scons platform=windows arch=arm64 target=template_release d3d12=no vulkan=no -j4 %SCONS_FLAGS_COMMON% %SCONS_FLAGS_TEMPLATE%
 
-      - name: Upload Windows x86_64 Artifacts
+      - name: Upload Windows x86_64 Editor Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: godot-windows-x86_64-${{ env.GODOT_VERSION }}
-          path: |
-            ./godot-source/bin/godot.windows.editor.x86_64.exe
-            ./godot-source/bin/godot.windows.template_release.x86_64.exe
+          name: godot-windows_x86_64-${{ env.GODOT_VERSION }}
+          path: ./godot-source/bin/godot.windows.editor.x86_64.exe
+          retention-days: 90
+
+      - name: Upload Windows x86_64 Template Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-windows_x86_64-${{ env.GODOT_VERSION }}
+          path: ./godot-source/bin/godot.windows.template_release.x86_64.exe
           retention-days: 90
 
       - name: Upload Windows arm64 Template Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: godot-windows-arm64-${{ env.GODOT_VERSION }}
+          name: godot-windows_arm64-${{ env.GODOT_VERSION }}
           path: ./godot-source/bin/godot.windows.template_release.arm64.exe
           retention-days: 90
 
@@ -152,14 +157,14 @@ jobs:
         if: steps.cache-source.outputs.cache-hit != 'true'
         run: git clone --depth 1 --branch ${{ env.GODOT_VERSION }} ${{ env.GODOT_REPO }} ./godot-source
 
-      - name: Build Linux Release Template
+      - name: Build Linux x86_64 Release Template
         working-directory: ./godot-source
         run: scons platform=linuxbsd arch=x86_64 target=template_release vulkan=no -j$(nproc) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
 
-      - name: Upload Linux Template
+      - name: Upload Linux x86_64 Template
         uses: actions/upload-artifact@v4
         with:
-          name: godot-template-linux-${{ env.GODOT_VERSION }}
+          name: godot-template-linux_x86_64-${{ env.GODOT_VERSION }}
           path: ./godot-source/bin/godot.linuxbsd.template_release.x86_64
           retention-days: 90
 
@@ -243,7 +248,7 @@ jobs:
           scons platform=macos arch=arm64 target=template_release vulkan=yes -j$(sysctl -n hw.ncpu) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
           lipo -create bin/godot.macos.template_release.x86_64 bin/godot.macos.template_release.arm64 -output bin/godot.macos.template_release.universal
 
-      - name: Package macOS Template ZIP
+      - name: Package macOS Universal Template ZIP
         working-directory: ./godot-source
         run: |
           cp -r misc/dist/macos_template.app ./macos_template.app
@@ -252,10 +257,10 @@ jobs:
           chmod +x macos_template.app/Contents/MacOS/godot_macos_release.universal
           zip -q -9 -r bin/macos.zip macos_template.app
 
-      - name: Upload macOS Template
+      - name: Upload macOS Universal Template
         uses: actions/upload-artifact@v4
         with:
-          name: godot-template-macos-${{ env.GODOT_VERSION }}
+          name: godot-template-macos_universal-${{ env.GODOT_VERSION }}
           path: ./godot-source/bin/macos.zip
           retention-days: 90
 
