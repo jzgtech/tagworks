@@ -126,14 +126,14 @@ jobs:
       - name: Upload Windows x86_64 Template Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: godot-windows_x86_64-${{ env.GODOT_VERSION }}
+          name: godot-template-windows_x86_64-${{ env.GODOT_VERSION }}
           path: ./godot-source/bin/godot.windows.template_release.x86_64.exe
           retention-days: 90
 
       - name: Upload Windows arm64 Template Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: godot-windows_arm64-${{ env.GODOT_VERSION }}
+          name: godot-template-windows_arm64-${{ env.GODOT_VERSION }}
           path: ./godot-source/bin/godot.windows.template_release.arm64.exe
           retention-days: 90
 
