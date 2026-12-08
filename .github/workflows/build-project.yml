@@ -110,7 +110,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           workflow: build-godot.yml
           workflow_conclusion: success
-          name: godot-editor-windows-${{ env.GODOT_VERSION }}
+          name: godot-windows-x86_64-${{ env.GODOT_VERSION }}
           path: ./godot/
           if_no_artifact_found: fail
 
