@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TagWorks | Live OPC UA Telemetry</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="favicon.ico" sizes="any">
   </head>
 
   <body>
     <div class="container">
       <nav>
-        <div class="logo" style="display: flex; align-items: baseline; gap: 0.5rem; font-weight: bold;">
-          TagWorks <span class="nav-badge">ALPHA</span>
-        </div>
+        <div class="logo">TagWorks <span class="nav-badge">ALPHA</span></div>
         <div class="nav-menu">
           <div class="nav-links">
             <a href="#features">Features</a>
+            <a href="#platforms">Platforms</a>
             <a href="#release">Alpha Release</a>
           </div>
           <a href="https://github.com" target="_blank" class="btn btn-primary nav-btn">View on GitHub</a>
@@ -23,113 +23,121 @@
       </nav>
     </div>
 
-
-  <section class="hero">
-    <div class="badge">TagWorks: Live OPC UA Telemetry</div>
-    <h1>Visualize Your OPC UA Data in Seconds</h1>
-    <p>Connect to any server, browse address spaces instantly, and build dynamic factory dashboards on an interactive widget canvas - minus the SCADA overhead.</p>
-    <div class="hero-actions">
-      <a href="#release" class="btn btn-primary">Download Free Alpha</a>
-      <a href="#features" class="btn btn-outline">Explore Features</a>
-    </div>
-  </section>
-
-<section class="gallery-section">
-  <div class="gallery-wrapper">
-    <!-- Left Navigation Button -->
-    <button class="gallery-nav-btn gallery-prev-btn" onclick="scrollGallery(-1)" aria-label="Previous image">
-      &#10094;
-    </button>
-
-    <!-- Scrollable Container -->
-    <div class="gallery-container" id="galleryContainer">
-      
-      <!-- Slide 1 -->
-      <div class="gallery-item">
-        <img src="screenshot1.png" alt="Dashboard Screenshot 1">
+    <section class="hero">
+      <div class="badge">TagWorks: Live OPC UA Telemetry</div>
+      <h1>Visualize Your OPC UA Data in Seconds</h1>
+      <p>Connect to any server, browse address spaces instantly, and build dynamic factory dashboards on an interactive widget canvas - minus the SCADA overhead.</p>
+      <p class="hero-platforms">Windows · macOS · Linux · Android · iOS</p>
+      <div class="hero-actions">
+        <a href="#release" class="btn btn-primary">Download Free Alpha</a>
+        <a href="#features" class="btn btn-outline">Explore Features</a>
       </div>
+    </section>
 
-      <!-- Slide 2 -->
-      <div class="gallery-item">
-        <img src="screenshot2.png" alt="Dashboard Screenshot 2">
+    <section class="gallery-section">
+      <div class="gallery-wrapper">
+        <button class="gallery-nav-btn gallery-prev-btn" onclick="scrollGallery(-1)" aria-label="Previous image">&#10094;</button>
+
+        <div class="gallery-container" id="galleryContainer">
+          <div class="gallery-item"><img src="screenshot1.png" alt="Dashboard Screenshot 1"></div>
+          <div class="gallery-item"><img src="screenshot2.png" alt="Dashboard Screenshot 2"></div>
+          <div class="gallery-item"><img src="screenshot3.png" alt="Dashboard Screenshot 3"></div>
+        </div>
+
+        <button class="gallery-nav-btn gallery-next-btn" onclick="scrollGallery(1)" aria-label="Next image">&#10095;</button>
       </div>
+    </section>
 
-      <!-- Slide 3 -->
-      <div class="gallery-item">
-        <img src="screenshot3.png" alt="Dashboard Screenshot 3">
+    <section id="features" class="section">
+      <h2 class="section-title">Built for Automation Engineers</h2>
+      <p class="section-sub">Everything you need to commission, troubleshoot, and monitor industrial equipment right at the source.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Interactive Dynamic Canvas</h3>
+          <p>Drop flexible widgets onto a live canvas. Instantly configure visual properties, map custom event behaviors, and handle high-speed subscriptions without dropping packets.</p>
+        </div>
+        <div class="card">
+          <h3>Instant Node Discovery</h3>
+          <p>Browse complex OPC UA node trees effortlessly and bind live PLC tags directly to your responsive canvas widgets in seconds.</p>
+        </div>
+        <div class="card">
+          <h3>Mobile-Ready Diagnostics</h3>
+          <p>Bring your troubleshooting straight to the machine floor. Deploy identical, cross-platform dashboards to mobile devices without rewriting a line of code.</p>
+        </div>
       </div>
+    </section>
 
-    </div>
+    <section id="platforms" class="section">
+      <h2 class="section-title">Runs Where Your Test Bench Is</h2>
+      <p class="section-sub">Use the same dashboards on the engineering workstation and on the plant floor, on desktop and mobile.</p>
 
-    <!-- Right Navigation Button -->
-    <button class="gallery-nav-btn gallery-next-btn" onclick="scrollGallery(1)" aria-label="Next image">
-      &#10095;
-    </button>
-  </div>
-</section>
-
-  <section id="features" class="section">
-    <h2 class="section-title">Built for Automation Engineers</h2>
-    <p class="section-sub">Everything you need to commission, troubleshoot, and monitor industrial equipment right at the source.</p>
-    <div class="grid-3">
-      <div class="card">
-        <h3>Interactive Dynamic Canvas</h3>
-        <p>Drop flexible widgets onto a live canvas. Instantly configure visual properties, map custom event behaviors, and handle high-speed subscriptions without dropping packets.</p>
+      <div class="platform-grid">
+        <div class="card platform-card">
+          <div class="platform-icon">🪟</div>
+          <h3>Windows</h3>
+          <p>Windows 10 / 11</p>
+        </div>
+        <div class="card platform-card">
+          <div class="platform-icon">🍎</div>
+          <h3>macOS</h3>
+          <p>Intel &amp; Apple Silicon</p>
+        </div>
+        <div class="card platform-card">
+          <div class="platform-icon">🐧</div>
+          <h3>Linux</h3>
+          <p>Desktop distributions</p>
+        </div>
+        <div class="card platform-card">
+          <div class="platform-icon">🤖</div>
+          <h3>Android</h3>
+          <p>Phones &amp; tablets</p>
+        </div>
+        <div class="card platform-card">
+          <div class="platform-icon">📱</div>
+          <h3>iOS / iPadOS</h3>
+          <p>iPhone &amp; iPad</p>
+        </div>
       </div>
-      <div class="card">
-        <h3>Instant Node Discovery</h3>
-        <p>Browse complex OPC UA node trees effortlessly and bind live PLC tags directly to your responsive canvas widgets in seconds.</p>
+    </section>
+
+    <section id="release" class="section">
+      <h2 class="section-title">Open Alpha Phase</h2>
+      <p class="section-sub">TagWorks is currently in active development. Try it out on your test bench and help shape the future of OPC UA telemetry.</p>
+      <div class="grid-3" style="grid-template-columns: 1fr;">
+        <div class="card" style="max-width: 600px; margin: 0 auto; border-color: var(--accent); text-align: center;">
+          <h3>Free &amp; Open Evaluation</h3>
+          <div class="price">$0 <span>/ during alpha</span></div>
+          <p style="margin: 1rem 0; color: var(--muted);">Download the latest pre-release binaries, build custom canvases, and test your PLC configurations. We want your feedback!</p>
+          <ul class="feature-list" style="display: inline-block; text-align: left; margin-bottom: 1.5rem;">
+            <li>Full access to the interactive widget canvas</li>
+            <li>No artificial tag or connection limits during testing</li>
+            <li>Cross-platform builds available (Desktop &amp; Mobile)</li>
+          </ul>
+          <a href="https://github.com/jzgtech/tagworks/releases" target="_blank" rel="noopener" class="btn btn-primary" style="width: 100%; text-align: center; display: block;">View on GitHub / Download Alpha</a>
+        </div>
       </div>
-      <div class="card">
-        <h3>Mobile-Ready Diagnostics</h3>
-        <p>Bring your troubleshooting straight to the machine floor. Deploy identical, cross-platform dashboards to mobile devices without rewriting a line of code.</p>
+    </section>
+
+    <section id="contact" class="section" style="text-align: center;">
+      <h2 class="section-title">Help Shape TagWorks</h2>
+      <p class="section-sub">Encountered a bug on the factory floor or need a specific widget? Join our community and help build the ultimate OPC UA telemetry app.</p>
+      <div style="display: flex; gap: 1rem; justify-content: center; align-items: center; margin-top: 1.5rem; flex-wrap: wrap;">
+        <a href="https://github.com/jzgtech/tagworks/issues" target="_blank" class="btn btn-primary">Report an Issue</a>
+        <a href="mailto:support@yourdomain.com" class="btn btn-outline">Email Feedback</a>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="release" class="section">
-    <h2 class="section-title">Open Alpha Phase</h2>
-    <p class="section-sub">TagWorks is currently in active development. Try it out on your test bench and help shape the future of OPC UA telemetry.</p>
-    <div class="grid-3" style="grid-template-columns: 1fr;">
-      <div class="card" style="max-width: 600px; margin: 0 auto; border-color: var(--accent); text-align: center;">
-        <div class="badge" style="background: var(--accent); color: #fff; display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; margin-bottom: 1rem;">v0.1.0-alpha</div>
-        <h3>Free &amp; Open Evaluation</h3>
-        <div class="price">$0 <span>/ during alpha</span></div>
-        <p style="margin: 1rem 0; color: var(--text-muted);">Download the latest pre-release binaries, build custom canvases, and test your PLC configurations. We want your feedback!</p>
-        <ul class="feature-list" style="display: inline-block; text-align: left; margin-bottom: 1.5rem;">
-          <li>Full access to the interactive widget canvas</li>
-          <li>No artificial tag or connection limits during testing</li>
-          <li>Cross-platform builds available (Desktop &amp; Mobile)</li>
-        </ul>
-        <a href="https://github.com/jzgtech/TagWorks/releases/tag/v0.1.0-alpha" target="_blank" class="btn btn-primary" style="width: 100%; text-align: center; display: block;">View on GitHub / Download Alpha</a>
-      </div>
-    </div>
-  </section>
+    <footer>
+      <p>&copy; 2026 JZG Technology Limited</p>
+    </footer>
 
-  <section id="contact" class="section" style="text-align: center;">
-    <h2 class="section-title">Help Shape TagWorks</h2>
-    <p class="section-sub">Encountered a bug on the factory floor or need a specific widget? Join our community and help build the ultimate OPC UA telemetry app.</p>
-    <div style="display: flex; gap: 1rem; justify-content: center; align-items: center; margin-top: 1.5rem; flex-wrap: wrap;">
-      <a href="https://github.com/jzgtech/TagWorks/issues" target="_blank" class="btn btn-primary">Report an Issue</a>
-      <a href="mailto:support@yourdomain.com" class="btn btn-outline">Email Feedback</a>
-    </div>
-  </section>
-
-  <footer>
-    <p>&copy; 2026 JZG Technology Limited.<br>All rights reserved.</p>
-  </footer>
-
-</body>
-
-<script>
-  function scrollGallery(direction) {
-    const container = document.getElementById('galleryContainer');
-    const scrollAmount = container.clientWidth; // Scrolls by the exact width of the viewport
-    container.scrollBy({
-      left: direction * scrollAmount,
-      behavior: 'smooth'
-    });
-  }
-</script>
-
+    <!-- CHANGED: script moved inside <body> (it was after </body>, which is invalid HTML) -->
+    <script>
+      function scrollGallery(direction) {
+        const container = document.getElementById('galleryContainer');
+        const scrollAmount = container.clientWidth;
+        container.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+      }
+    </script>
+  </body>
 </html>
