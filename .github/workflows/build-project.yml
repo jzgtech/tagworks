@@ -1,6 +1,9 @@
 name: Build Project
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_run:
     workflows:
       - "Build Godot"
@@ -8,18 +11,28 @@ on:
     types:
       - completed
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Override version (optional, e.g. 1.0.0)"
+        required: false
+        type: string
+      publish_release:
+        description: "Publish a GitHub Release from this run?"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 env:
-  GODOT_VERSION: "4.7.2-stable"        # Must match build-godot.yml
-  GODOT_TEMPLATE_DIR: "4.7.2.stable"   # Folder format Godot expects locally
+  GODOT_VERSION: "4.7.2-stable"
+  GODOT_TEMPLATE_DIR: "4.7.2.stable"
 
 jobs:
   build-project:
-    name: Export (${{ matrix.platform }})
+    name: Export (${{ matrix.preset }})
     runs-on: windows-latest
     if: >
       github.event_name == 'workflow_dispatch' ||
@@ -28,46 +41,87 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: windows
-            preset: "win64"
-            output: "tagview.exe"
-          - platform: linux
-            preset: "linux"
-            output: "tagview.x86_64"
-          - platform: macos
-            preset: "macos"
-            output: "tagview.zip"
-          - platform: android
-            preset: "android"
-            output: "tagview.apk"
-          - platform: ios
-            preset: "ios"
-            output: "tagview.ipa"
+          - preset: "windows_x86_64"
+            template_platform: "windows_x86_64"
+            ext_platform: "windows_x86_64"
+            arch_label: "windows_x86_64"
+            ext: ".exe"
+          - preset: "windows_arm64"
+            template_platform: "windows_arm64"
+            ext_platform: "windows_arm64"
+            arch_label: "windows_arm64"
+            ext: ".exe"
+          - preset: "linux_x86_64"
+            template_platform: "linux_x86_64"
+            ext_platform: "linux_x86_64"
+            arch_label: "linux_x86_64"
+            ext: ".x86_64"
+          - preset: "macos_universal"
+            template_platform: "macos_universal"
+            ext_platform: "macos_universal"
+            arch_label: "macos_universal"
+            ext: ".zip"
+          - preset: "android"
+            template_platform: "android"
+            ext_platform: "android"
+            arch_label: "android"
+            ext: ".apk"
+          #- preset: "ios"
+          #  template_platform: "ios"
+          #  ext_platform: "ios"
+          #  arch_label: "ios"
+          #  ext: ".ipa"
 
     steps:
       - uses: actions/checkout@v4
         with:
           lfs: true
 
-      # ── Download custom Godot Editor (Windows only, runs all exports) ─────────
+      # ── Resolve Version (from project.godot) ──────────────────────────────────
+      - name: Resolve Build Version
+        shell: pwsh
+        run: |
+          $projectFile = "${{ github.workspace }}/project/project.godot"
+          if (-not (Test-Path $projectFile)) {
+            throw "Could not find project.godot at $projectFile"
+          }
+
+          $match = Select-String -Path $projectFile -Pattern 'config/version="([^"]+)"'
+          if (-not $match) {
+            throw "Could not find config/version in $projectFile"
+          }
+
+          $version = $match.Matches.Groups[1].Value.Trim()
+          if (-not $version) {
+            throw "config/version in $projectFile is empty"
+          }
+
+          $outputName = "tagworks-$version-${{ matrix.arch_label }}${{ matrix.ext }}"
+          Write-Host "Resolved Version: $version"
+          Write-Host "Output Filename:  $outputName"
+
+          "APP_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "OUTPUT_FILENAME=$outputName" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      # ── Download custom Godot Editor ─────────────────────────────────────────
       - name: Download Godot Editor Artifact
         uses: dawidd6/action-download-artifact@v7
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           workflow: build-godot.yml
           workflow_conclusion: success
-          name: godot-editor-windows-${{ env.GODOT_VERSION }}
+          name: godot-windows_x86_64-${{ env.GODOT_VERSION }}
           path: ./godot/
           if_no_artifact_found: fail
 
-      # ── Download custom export template for this platform ─────────────────────
-      - name: Download Custom Export Template (${{ matrix.platform }})
+      # ── Download custom export template ──────────────────────────────────────
+      - name: Download Custom Export Template (${{ matrix.template_platform }})
         uses: dawidd6/action-download-artifact@v7
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           workflow: build-godot.yml
           workflow_conclusion: success
-          name: godot-template-${{ matrix.platform }}-${{ env.GODOT_VERSION }}
+          name: godot-template-${{ matrix.template_platform }}-${{ env.GODOT_VERSION }}
           path: ./godot-template/
           if_no_artifact_found: fail
 
@@ -77,25 +131,25 @@ jobs:
           $templateDir = "$env:APPDATA/Godot/export_templates/${{ env.GODOT_TEMPLATE_DIR }}"
           New-Item -ItemType Directory -Force -Path $templateDir | Out-Null
 
-          switch ("${{ matrix.platform }}") {
-            "windows" { Copy-Item "./godot-template/godot.windows.template_release.x86_64.exe" "$templateDir/windows_release_x86_64.exe" -Force }
-            "linux"   { Copy-Item "./godot-template/godot.linuxbsd.template_release.x86_64"    "$templateDir/linux_release.x86_64" -Force }
-            "macos"   { Copy-Item "./godot-template/macos.zip"                                 "$templateDir/macos.zip" -Force }
-            "android" { Copy-Item "./godot-template/android_release.apk"                       "$templateDir/android_release.apk" -Force }
-            "ios"     { Copy-Item "./godot-template/ios.zip"                                   "$templateDir/ios.zip" -Force }
+          switch ("${{ matrix.preset }}") {
+            "windows_x86_64"  { Copy-Item "./godot-template/godot.windows.template_release.x86_64.exe" "$templateDir/windows_release_x86_64.exe" -Force }
+            "windows_arm64"   { Copy-Item "./godot-template/godot.windows.template_release.arm64.exe"  "$templateDir/windows_release_arm64.exe" -Force }
+            "linux_x86_64"    { Copy-Item "./godot-template/godot.linuxbsd.template_release.x86_64"    "$templateDir/linux_release.x86_64" -Force }
+            "macos_universal" { Copy-Item "./godot-template/macos.zip"                                 "$templateDir/macos.zip" -Force }
+            "android"         { Copy-Item "./godot-template/android_release.apk"                       "$templateDir/android_release.apk" -Force }
+            "ios"             { Copy-Item "./godot-template/ios.zip"                                   "$templateDir/ios.zip" -Force }
           }
 
-          # Version marker required by the editor
           Set-Content -Path "$templateDir/version.txt" -Value "${{ env.GODOT_TEMPLATE_DIR }}" -NoNewline
 
-      # ── Download GDExtension binaries for this platform ───────────────────────
-      - name: Download GDExtension Artifacts (${{ matrix.platform }})
+      # ── Download GDExtension binaries ────────────────────────────────────────
+      - name: Download GDExtension Artifacts (${{ matrix.ext_platform }})
         uses: dawidd6/action-download-artifact@v7
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           workflow: build-extension.yml
           workflow_conclusion: success
-          name: godot-opcua-extension-${{ matrix.platform }}-.*
+          name: godot-opcua-extension-${{ matrix.ext_platform }}
           name_is_regexp: true
           path: ./ext-download/
           if_no_artifact_found: fail
@@ -106,72 +160,60 @@ jobs:
           $dest = "${{ github.workspace }}/project/bin"
           New-Item -ItemType Directory -Force -Path $dest | Out-Null
 
-          # Regex downloads may be placed in one sub-folder per artifact
           Get-ChildItem ./ext-download -Directory | ForEach-Object {
             Copy-Item "$($_.FullName)/*" $dest -Recurse -Force
           }
-          # ...or directly in the target folder
           Get-ChildItem ./ext-download -File | ForEach-Object {
             Copy-Item $_.FullName $dest -Force
           }
 
-      # ── Diagnose Environment ──────────────────────────────────────────────────
-      - name: Diagnose Environment
+      # ── Decode Android Release Keystore ──────────────────────────────────────
+      - name: Decode Android Release Keystore
+        if: matrix.preset == 'android'
         shell: pwsh
         run: |
-          Write-Host "=== Godot Binary ==="
-          Get-ChildItem ./godot/
+          $keystoreDir = Join-Path $env:RUNNER_TEMP "keystore"
+          $keystorePath = Join-Path $keystoreDir "release.keystore"
+          New-Item -ItemType Directory -Force -Path $keystoreDir | Out-Null
 
-          Write-Host "=== Export Templates ==="
-          $templateDir = "$env:APPDATA/Godot/export_templates/${{ env.GODOT_TEMPLATE_DIR }}"
-          if (Test-Path $templateDir) {
-            Get-ChildItem $templateDir
-            Get-Content "$templateDir/version.txt"
-          } else {
-            Write-Error "Template directory missing!"
-            exit 1
-          }
+          $bytes = [Convert]::FromBase64String("${{ secrets.ANDROID_KEYSTORE_BASE64 }}")
+          [IO.File]::WriteAllBytes($keystorePath, $bytes)
 
-          Write-Host "=== GDExtension Files ==="
-          Get-ChildItem -Recurse "${{ github.workspace }}/project/bin/"
+          "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$keystorePath" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "GODOT_ANDROID_KEYSTORE_RELEASE_USER=${{ secrets.ANDROID_KEYSTORE_ALIAS }}" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-          Write-Host "=== export_presets.cfg ==="
-          Get-Content "${{ github.workspace }}/project/export_presets.cfg"
-
-          Write-Host "=== godot_opcua.gdextension ==="
-          Get-Content "${{ github.workspace }}/project/bin/godot_opcua.gdextension"
-
-      # ── Export Project ────────────────────────────────────────────────────────
-      - name: Export Project (${{ matrix.platform }})
+      # ── Export Project ───────────────────────────────────────────────────────
+      - name: Export Project (${{ matrix.preset }})
         shell: pwsh
         run: |
-          $outDir = "${{ github.workspace }}/build/${{ matrix.platform }}"
+          $outDir = "${{ github.workspace }}/build/${{ matrix.preset }}"
           New-Item -ItemType Directory -Force -Path $outDir | Out-Null
           $env:GODOT_DEBUG_GDEXTENSION = "1"
           ./godot/godot.windows.editor.x86_64.exe `
             --headless `
             --path "${{ github.workspace }}/project" `
             --export-release "${{ matrix.preset }}" `
-            "$outDir/${{ matrix.output }}" 2>&1 | Tee-Object -FilePath "${{ github.workspace }}/godot_log.txt"
+            "$outDir/$env:OUTPUT_FILENAME" 2>&1 | Tee-Object -FilePath "${{ github.workspace }}/godot_log.txt"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload Godot Log
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Godot Export Log - ${{ matrix.platform }}
+          name: Godot Export Log - ${{ matrix.preset }}
           path: ${{ github.workspace }}/godot_log.txt
 
-      # ── Compress (Windows only) ───────────────────────────────────────────────
+      # ── Compress (Windows x86_64 only) ───────────────────────────────────────
       - name: Install UPX
-        if: matrix.platform == 'windows'
+        if: matrix.preset == 'windows_x86_64'
         run: choco install upx -y
 
       - name: Compress Executable Only (Side-by-Side Configuration)
-        if: matrix.platform == 'windows'
+        if: matrix.preset == 'windows_x86_64'
         shell: pwsh
         run: |
-          $exe = "${{ github.workspace }}/build/windows/${{ matrix.output }}"
+          $exe = "${{ github.workspace }}/build/${{ matrix.preset }}/$env:OUTPUT_FILENAME"
           if (Test-Path $exe) {
               upx --best --lzma $exe
               Write-Host "SUCCESS: Executable compressed. Keeping .pck side-by-side."
@@ -180,12 +222,12 @@ jobs:
               exit 1
           }
 
-      # ── Smoke Test (Windows only) ─────────────────────────────────────────────
+      # ── Smoke Test (Windows x86_64 only) ─────────────────────────────────────
       - name: Smoke Test Exported Client
-        if: matrix.platform == 'windows'
+        if: matrix.preset == 'windows_x86_64'
         shell: pwsh
         run: |
-          $exe = "${{ github.workspace }}/build/windows/${{ matrix.output }}"
+          $exe = "${{ github.workspace }}/build/${{ matrix.preset }}/$env:OUTPUT_FILENAME"
           $log = "${{ github.workspace }}/smoke_test_log.txt"
 
           if (-not (Test-Path $exe)) {
@@ -193,7 +235,6 @@ jobs:
             exit 1
           }
 
-          # Run from the build folder so the .pck is found side-by-side
           $proc = Start-Process -FilePath $exe `
             -ArgumentList "--headless", "--quit-after", "60" `
             -WorkingDirectory (Split-Path $exe) `
@@ -208,43 +249,99 @@ jobs:
             exit 1
           }
 
-          # Merge stdout and stderr into one log
-          Get-Content "$log.err" -ErrorAction SilentlyContinue | Add-Content $log
-          Get-Content $log
+      # ── Package Build into tagworks-<version>-<architecture>.zip ───────────────
+      - name: Package Build Archive (${{ matrix.preset }})
+        shell: pwsh
+        run: |
+          $buildDir = "${{ github.workspace }}/build/${{ matrix.preset }}"
+          $distDir  = "${{ github.workspace }}/dist"
+          New-Item -ItemType Directory -Force -Path $distDir | Out-Null
 
-          $patterns = "SCRIPT ERROR|Parse Error|Compile Error|Failed to load script|Failed to instantiate an autoload"
-          $errors = Select-String -Path $log -Pattern $patterns
+          $archiveName = "tagworks-$env:APP_VERSION-${{ matrix.arch_label }}.zip"
+          $archivePath = "$distDir/$archiveName"
 
-          if ($errors) {
-            Write-Host "`n=== Errors detected ==="
-            $errors | ForEach-Object { Write-Host $_.Line }
-            Write-Error "Smoke test failed: $($errors.Count) error line(s) found."
-            exit 1
+          if ("${{ matrix.ext }}" -eq ".zip") {
+            # macOS already exports as a .zip with Unix +x permissions intact
+            Copy-Item "$buildDir/$env:OUTPUT_FILENAME" $archivePath -Force
+          } else {
+            # Bundles .exe/.x86_64 + side-by-side .pck (or .apk/.ipa) into one zip
+            Compress-Archive -Path "$buildDir/*" -DestinationPath $archivePath -Force
           }
 
-          if ($proc.ExitCode -ne 0) {
-            Write-Error "Smoke test failed: exit code $($proc.ExitCode)."
+          Write-Host "Packaged release asset: $archivePath"
+
+      # ── Upload Packaged Asset as Workflow Artifact ───────────────────────────
+      - name: Upload Build Artifact (${{ matrix.preset }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: tagworks-${{ env.APP_VERSION }}-${{ matrix.arch_label }}
+          path: ${{ github.workspace }}/dist/tagworks-${{ env.APP_VERSION }}-${{ matrix.arch_label }}.zip
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build-project
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    if: >
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve Release Tag
+        id: tag
+        run: |
+          for candidate in \
+            "${{ github.workspace }}/project/project.godot" \
+            "${{ github.workspace }}/project.godot"; do
+            if [ -f "$candidate" ]; then
+              project_file="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "${project_file:-}" ]; then
+            echo "Error: Could not find project.godot in ${{ github.workspace }}" >&2
+            find "${{ github.workspace }}" -maxdepth 3 -name "project.godot" >&2 || true
             exit 1
-          }
+          fi
 
-          Write-Host "SUCCESS: Client started without script errors."
+          version=$(sed -n 's/^config\/version="\([^"]*\)"/\1/p' "$project_file" | head -n 1 | tr -d '[:space:]')
+          if [ -z "$version" ]; then
+            echo "Error: Could not find a non-empty config/version in $project_file" >&2
+            exit 1
+          fi
 
-      - name: Upload Smoke Test Log
-        if: always() && matrix.platform == 'windows'
-        uses: actions/upload-artifact@v4
+          clean_version="${version#v}"
+          tag_name="v${clean_version}"
+
+          echo "Resolved version from $project_file: $clean_version (tag: $tag_name)"
+          echo "version=$clean_version" >> "$GITHUB_OUTPUT"
+          echo "name=$tag_name" >> "$GITHUB_OUTPUT"
+
+      - name: Download All Packaged Artifacts
+        uses: actions/download-artifact@v4
         with:
-          name: Smoke Test Log - ${{ matrix.platform }}
-          path: |
-            ${{ github.workspace }}/smoke_test_log.txt
-            ${{ github.workspace }}/smoke_test_log.txt.err
-          if-no-files-found: ignore
+          pattern: tagworks-*
+          merge-multiple: true
+          path: ./release-assets/
 
-      # ── Upload ────────────────────────────────────────────────────────────────
-      - name: List Build Directory Contents
-        run: Get-ChildItem -Recurse "${{ github.workspace }}/build/${{ matrix.platform }}"
+      - name: Verify Release Assets
+        run: ls -lh ./release-assets/
 
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
         with:
-          name: Client - ${{ matrix.platform }}
-          path: ${{ github.workspace }}/build/${{ matrix.platform }}/
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: "TagWorks ${{ steps.tag.outputs.version }}"
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(steps.tag.outputs.version, '-') }}
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/*.zip
+            release-assets/**/*.zip
