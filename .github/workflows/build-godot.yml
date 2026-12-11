@@ -14,6 +14,7 @@ permissions:
 env:
   GODOT_VERSION: "4.7.2-stable"
   GODOT_REPO: "https://github.com/godotengine/godot"
+  SCRIPT_AES256_ENCRYPTION_KEY: ${{ secrets.SCRIPT_AES256_ENCRYPTION_KEY }}
 
   # Ultra-minimal 2D flags shared across all platforms and targets
   SCONS_FLAGS_COMMON: >-

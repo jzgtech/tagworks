@@ -29,6 +29,7 @@ permissions:
 env:
   GODOT_VERSION: "4.7.2-stable"
   GODOT_TEMPLATE_DIR: "4.7.2.stable"
+  GODOT_SCRIPT_ENCRYPTION_KEY: ${{ secrets.SCRIPT_AES256_ENCRYPTION_KEY }}
 
 jobs:
   build-project:
@@ -182,6 +183,14 @@ jobs:
           "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$keystorePath" | Out-File -FilePath $env:GITHUB_ENV -Append
           "GODOT_ANDROID_KEYSTORE_RELEASE_USER=${{ secrets.ANDROID_KEYSTORE_ALIAS }}" | Out-File -FilePath $env:GITHUB_ENV -Append
           "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Import Project Assets
+        shell: pwsh
+        run: |
+          ./godot/godot.windows.editor.x86_64.exe `
+            --headless `
+            --path "${{ github.workspace }}/project" `
+            --import
 
       # ── Export Project ───────────────────────────────────────────────────────
       - name: Export Project (${{ matrix.preset }})
