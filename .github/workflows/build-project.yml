@@ -27,8 +27,8 @@ permissions:
   contents: write
 
 env:
-  GODOT_VERSION: "4.7.2-stable"
-  GODOT_TEMPLATE_DIR: "4.7.2.stable"
+  GODOT_VERSION: "4.8-stable"
+  GODOT_TEMPLATE_DIR: "4.8.stable"
   GODOT_SCRIPT_ENCRYPTION_KEY: ${{ secrets.SCRIPT_AES256_ENCRYPTION_KEY }}
 
 jobs:

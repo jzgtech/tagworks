@@ -9,6 +9,7 @@ on:
       - 'extension/godot_opcua/**.c'
       - 'extension/godot_opcua/SConstruct'
       - 'extension/godot-cpp'
+      - '.github/workflows/build-extension.yml'
 
 permissions:
   actions: read
@@ -74,9 +75,9 @@ jobs:
             extension/godot-cpp/src/**/*.o
             extension/godot-cpp/src/**/*.obj
             project/bin/
-          key: gdextension-release-${{ matrix.platform }}-${{ matrix.arch }}-${{ hashFiles('extension/godot_opcua/**/*.cpp', 'extension/godot_opcua/**/*.h', 'extension/godot-cpp/**/*.cpp', 'extension/godot-cpp/**/*.h') }}
+          key: gdextension-release-4.8-${{ matrix.platform }}-${{ matrix.arch }}-${{ hashFiles('extension/godot_opcua/**/*.cpp', 'extension/godot_opcua/**/*.h', 'extension/godot-cpp/**/*.cpp', 'extension/godot-cpp/**/*.h') }}
           restore-keys: |
-            gdextension-release-${{ matrix.platform }}-${{ matrix.arch }}-
+            gdextension-release-4.8-${{ matrix.platform }}-${{ matrix.arch }}-
 
       # ── Build GDExtension ─────────────────────────────────────────────────────
 
@@ -95,7 +96,7 @@ jobs:
             platform=${{ matrix.platform }} \
             target=template_release \
             arch=${{ matrix.arch }} \
-            api_version=4.7 \
+            api_version=4.8 \
             $NDK_ARG
 
       # ── Verify Build Output ───────────────────────────────────────────────────
