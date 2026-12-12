@@ -196,6 +196,11 @@ jobs:
           cd ./godot-source
           python3 misc/scripts/install_swappy_android.py
 
+      - name: Patch Android Vulkan guard
+        working-directory: ./godot-source
+        run: |
+          python3 -c "p='platform/android/display_server_android.cpp'; s=open(p).read(); open(p,'w').write(s.replace('free_vulkan_global_context();', '#ifdef VULKAN_ENABLED\n\tfree_vulkan_global_context();\n#endif'))"
+
       - name: Build Android arm64 & arm32 Libraries
         working-directory: ./godot-source
         run: |
