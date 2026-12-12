@@ -74,7 +74,7 @@ jobs:
   build-windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           lfs: true
 
@@ -83,8 +83,8 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install SCons
-        run: pip install scons
+      - name: Install Python Dependencies
+        run: pip install scons zstandard
 
       - name: Set up MSVC environment
         uses: ilammy/msvc-dev-cmd@v1
