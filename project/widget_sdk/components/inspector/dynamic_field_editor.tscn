@@ -23,6 +23,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_wq7j0")
 script = ExtResource("2_k2iwn")
+label_text = null
 
 [node name="HeaderRow" type="HBoxContainer" parent="." unique_id=744389473]
 layout_mode = 2
