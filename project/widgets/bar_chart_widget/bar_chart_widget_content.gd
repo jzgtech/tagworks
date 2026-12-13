@@ -1,41 +1,20 @@
 extends Control
 
-var data: Object = null
+var data: ReactiveWidget = null
 var _value: float = 0.0
 var _hovered: bool = false
 
-func on_widget_ready(reactive_widget: ReactiveWidget) -> void:
+var _value_field: ReactiveDynamicField = null
+
+func bind(reactive_widget: ReactiveWidget) -> void:
 	data = reactive_widget
-
-	if not data.properties.has_entry("value"):
-		data.properties.value["value"] = ReactiveDynamicField.new(
-			0.0, data.properties, "value"
-		)
-	if not data.properties.has_entry("min_value"):
-		data.properties.value["min_value"] = ReactiveConstantField.new(0.0, data.properties, "min_value")
-	if not data.properties.has_entry("max_value"):
-		data.properties.value["max_value"] = ReactiveConstantField.new(10.0, data.properties, "max_value")
-	if not data.properties.has_entry("bar_color"):
-		data.properties.value["bar_color"] = ReactiveConstantField.new(Color.CORNFLOWER_BLUE, data.properties, "bar_color")
-	if not data.properties.has_entry("warning_threshold"):
-		data.properties.value["warning_threshold"] = ReactiveConstantField.new(7.0, data.properties, "warning_threshold")
-	if not data.properties.has_entry("warning_color"):
-		data.properties.value["warning_color"] = ReactiveConstantField.new(Color.ORANGE, data.properties, "warning_color")
-	if not data.properties.has_entry("no_data_color"):
-		data.properties.value["no_data_color"] = ReactiveConstantField.new(Color(0.5, 0.5, 0.5, 0.35), data.properties, "no_data_color")
-	if not data.properties.has_entry("show_extremes"):
-		data.properties.value["show_extremes"] = ReactiveConstantField.new(true, data.properties, "show_extremes")
-	if not data.properties.has_entry("extremes_color"):
-		data.properties.value["extremes_color"] = ReactiveConstantField.new(Color.WHITE, data.properties, "extremes_color")
-
-	var value_field: ReactiveDynamicField = data.properties.value["value"]
-	value_field.set_context_provider(_build_script_context)
-	value_field.resolved.connect_self_changed(_on_value_changed)
-	_on_value_changed(value_field.resolved)
-
+	
+	_value_field = data.properties.value["value"]
+	_value_field.resolved.connect_self_changed(_on_value_resolved)
+	_value = float(_value_field.resolved.value)
+	
 	for prop: String in ["min_value", "max_value", "bar_color", "warning_threshold", "warning_color", "no_data_color", "show_extremes", "extremes_color"]:
 		var field: ReactiveConstantField = data.properties.value[prop]
-		field.set_context_provider(_build_script_context)
 		field.resolved.connect_self_changed(func(_r: ReactiveVariant) -> void: queue_redraw())
 
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -43,24 +22,7 @@ func on_widget_ready(reactive_widget: ReactiveWidget) -> void:
 	mouse_exited.connect(_on_mouse_exited)
 	resized.connect(queue_redraw)
 
-func build_properties(builder: WidgetPropertyBuilder) -> void:
-	builder.add_dynamic_field("value", "Value", data.properties)
-	builder.add_constant_float_field("min_value", "Minimum", data.properties)
-	builder.add_constant_float_field("max_value", "Maximum", data.properties)
-	builder.add_constant_color_field("bar_color", "Bar Color", data.properties)
-	builder.add_constant_float_field("warning_threshold", "Warning Threshold", data.properties)
-	builder.add_constant_color_field("warning_color", "Warning Color", data.properties)
-	builder.add_constant_color_field("no_data_color", "No Data Color", data.properties)
-	builder.add_constant_bool_field("show_extremes", "Show Min/Max Labels", data.properties)
-	builder.add_constant_color_field("extremes_color", "Min/Max Text Color", data.properties)
-
-func on_edit_mode_changed(enabled: bool) -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE if enabled else Control.MOUSE_FILTER_STOP
-
-func _build_script_context() -> Dictionary:
-	return { "id": data.widget_id }
-
-func _on_value_changed(r: ReactiveVariant) -> void:
+func _on_value_resolved(r: ReactiveVariant) -> void:
 	_value = r.value if (r.value is float or r.value is int) else NAN
 	queue_redraw()
 
@@ -106,3 +68,13 @@ func _draw() -> void:
 
 		var min_text: String = "%.2f" % min_value
 		draw_string(font, Vector2(size.x * 0.5, size.y - 4.0), min_text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, extremes_color)
+
+func _exit_tree() -> void:
+	# Clean up signal listener if the content node is freed
+	if _value_field and _value_field.resolved.reactive_changed.is_connected(_on_value_resolved):
+		_value_field.resolved.reactive_changed.disconnect(_on_value_resolved)
+
+	for prop: String in ["min_value", "max_value", "bar_color", "warning_threshold", "warning_color", "no_data_color", "show_extremes", "extremes_color"]:
+		var field: ReactiveConstantField = data.properties.value[prop]
+		if field.resolved.reactive_changed.is_connected(queue_redraw):
+			field.resolved.reactive_changed.disconnect(queue_redraw)

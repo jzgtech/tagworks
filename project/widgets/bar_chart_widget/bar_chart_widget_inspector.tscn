@@ -1,9 +1,31 @@
 [gd_scene format=3 uid="uid://xuargf3ona7q"]
 
-[node name="BarChartWidgetInspector" type="Control" unique_id=344702407]
-layout_mode = 3
+[ext_resource type="Theme" uid="uid://be2f5ad1wm1f4" path="res://resources/dark_theme.tres" id="1_g3bqt"]
+[ext_resource type="Script" uid="uid://b7d065fmeuma4" path="res://widgets/bar_chart_widget/bar_chart_widget_inspector.gd" id="2_g3bqt"]
+[ext_resource type="PackedScene" uid="uid://jht8jfd2i282" path="res://widget_sdk/components/inspector/dynamic_field_editor.tscn" id="3_0vheg"]
+
+[node name="BarChart" type="VBoxContainer" unique_id=1068530826]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("1_g3bqt")
+script = ExtResource("2_g3bqt")
+
+[node name="ValueDynamicFieldEditor" parent="." unique_id=2101732021 instance=ExtResource("3_0vheg")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Value"
+
+[node name="MinValueDynamicFieldEditor" parent="." unique_id=1463233595 instance=ExtResource("3_0vheg")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Minimum value"
+
+[node name="MaxValueDynamicFieldEditor" parent="." unique_id=1429339639 instance=ExtResource("3_0vheg")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Maximum value"

@@ -15,20 +15,6 @@ size_flags_vertical = 3
 theme = ExtResource("1_oyyi6")
 script = ExtResource("2_oyyi6")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1083084822]
-visible = false
-layout_mode = 2
-
-[node name="Label" type="Label" parent="HBoxContainer" unique_id=583847375]
-custom_minimum_size = Vector2(120, 0)
-layout_mode = 2
-text = "Label text:"
-
-[node name="LineEdit" type="LineEdit" parent="HBoxContainer" unique_id=94660733]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-
 [node name="LabelDynamicFieldEditor" parent="." unique_id=2101732021 instance=ExtResource("3_5tj2t")]
 unique_name_in_owner = true
 layout_mode = 2

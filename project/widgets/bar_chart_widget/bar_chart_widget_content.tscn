@@ -1,8 +1,10 @@
 [gd_scene format=3 uid="uid://d1qx1aoxnmecn"]
 
+[ext_resource type="Theme" uid="uid://be2f5ad1wm1f4" path="res://resources/dark_theme.tres" id="1_6v14u"]
 [ext_resource type="Script" uid="uid://0x7ks5u315w0" path="res://widgets/bar_chart_widget/bar_chart_widget_content.gd" id="1_ngsld"]
 
 [node name="BarChartWidget" type="Control" unique_id=258470270]
 layout_mode = 3
 anchors_preset = 0
+theme = ExtResource("1_6v14u")
 script = ExtResource("1_ngsld")
