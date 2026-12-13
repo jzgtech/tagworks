@@ -13,7 +13,6 @@ config_version=5
 config/name="TagWorks"
 config/version="0.1.2-alpha"
 run/main_scene="uid://dcgh5l37a2nx2"
-run/use_game_mode=false
 config/use_custom_user_dir=true
 config/custom_user_dir_name="TagWorks"
 config/features=PackedStringArray("4.8", "Mobile")
@@ -22,6 +21,7 @@ run/low_processor_mode_sleep_usec=10000
 boot_splash/show_image=false
 config/icon="uid://dxy3mppjwsw77"
 config/windows_native_icon="res://resources/icon.ico"
+run/use_game_mode=false
 
 [audio]
 
