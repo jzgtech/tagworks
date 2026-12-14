@@ -6,5 +6,7 @@
 [node name="BarChartWidget" type="Control" unique_id=258470270]
 layout_mode = 3
 anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 60.0
 theme = ExtResource("1_6v14u")
 script = ExtResource("1_ngsld")

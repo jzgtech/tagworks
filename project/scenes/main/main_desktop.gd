@@ -56,7 +56,7 @@ func _setup_window() -> void:
 	window.unresizable = false
 	window.transparent = false
 	window.min_size = Vector2i(800, 600)
-	window.size = Vector2i(1024, 720)
+	window.size = Vector2i(1200, 800)
 	window.maximize_disabled = false
 	window.minimize_disabled = false
 	window.extend_to_title = false

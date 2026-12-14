@@ -433,8 +433,8 @@ func _on_tag_browse_requested() -> void:
 	if _selected_server_id == "" or _selected_subscription_id == "" or _selected_tag_id == "":
 		return
 
-	_open_browser_for_server(_selected_server_id, func(node_id: OpcUaNodeId) -> void:
-		tag_detail_form.apply_picked_node_id(node_id)
+	_open_browser_for_server(_selected_server_id, func(tag: ReactiveOpcUaTag) -> void:
+		tag_detail_form.apply_picked_tag(tag)
 	)
 
 # ── Shared browse helper ──────────────────────────────────────────────────────
@@ -447,12 +447,12 @@ func _open_browser_for_server(server_id: String, on_picked: Callable = Callable(
 	var has_callback: bool = on_picked.is_valid()
 	var callbacks: Dictionary = {}
 	if has_callback:
-		callbacks["node_id_selected"] = on_picked
+		callbacks["tag_selected"] = on_picked
 
 	var browse_nodes: Node = WindowManager.open_window("browse_nodes", {
 		"size": Vector2i(700, 500),
 		"callbacks": callbacks
-	})
+	}) as BrowseNodes
 	browse_nodes.browse(server, has_callback)
 
 

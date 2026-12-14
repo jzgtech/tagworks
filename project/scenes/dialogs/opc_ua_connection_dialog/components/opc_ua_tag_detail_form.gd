@@ -77,7 +77,9 @@ func commit_to(tag: ReactiveOpcUaTag) -> void:
 	tag.deadband.value       = float(deadband_edit.text)
 
 ## Called by the parent dialog's browse callback once a node is picked.
-func apply_picked_node_id(node_id: OpcUaNodeId) -> void:
-	node_id_edit.text = node_id.to_tag_name()
-	data_type_dropdown.select(node_id.numeric_id)
+func apply_picked_tag(tag: ReactiveOpcUaTag) -> void:
+	node_id_edit.text = tag.node_id.value
+	tag_name_edit.text = tag.display_name.value
+	is_active_check.button_pressed = true
+	#data_type_dropdown.select(node_id.numeric_id)
 	edited.emit()

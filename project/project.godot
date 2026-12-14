@@ -55,7 +55,7 @@ gdscript/warnings/inferred_declaration=1
 
 [display]
 
-window/size/viewport_width=850
+window/size/viewport_width=950
 window/size/viewport_height=700
 window/size/resizable=false
 window/size/borderless=true

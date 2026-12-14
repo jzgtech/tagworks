@@ -2,7 +2,7 @@ class_name BrowseNodes
 extends BaseDialog
 
 ## Emitted when the user confirms a selection.
-signal node_id_selected(node_id: OpcUaNodeId)
+signal tag_selected(node_id: ReactiveOpcUaTag)
 
 ## Emitted when the connection attempt to the target server fails.
 ## BrowseNodes itself shows an inline status message; this signal exists
@@ -304,9 +304,9 @@ func _parse_node_id(node_id_str: String) -> OpcUaNodeId:
 ## Cleans up a pending one-shot connection on the node_id_selected signal.
 ## Called when the user cancels without confirming a selection.
 func _clear_pending_selection_callback() -> void:
-	var connections: Array = node_id_selected.get_connections()
+	var connections: Array = tag_selected.get_connections()
 	if connections.size() > 0:
-		node_id_selected.disconnect(connections[0]["callable"])
+		tag_selected.disconnect(connections[0]["callable"])
 
 
 func _close() -> void:
@@ -378,7 +378,10 @@ func _on_confirm() -> void:
 	if node_id == null:
 		return
 
-	node_id_selected.emit(node_id)
+	var tag: ReactiveOpcUaTag = ReactiveOpcUaTag.new({}, null, "")
+	tag.node_id.value = node_id_str
+	tag.display_name.value = item.get_text(0)
+	tag_selected.emit(tag)
 	_close()
 
 func _on_refresh_pressed() -> void:

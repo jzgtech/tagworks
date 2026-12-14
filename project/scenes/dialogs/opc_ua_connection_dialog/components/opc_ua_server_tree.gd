@@ -43,7 +43,7 @@ func _ready() -> void:
 	column_titles_visible      = false
 	hide_root                  = true
 	set_column_title(0, "Name")
-	set_column_expand(1, false)
+	#set_column_expand(1, false)
 	set_column_custom_minimum_width(1, 90)
 
 	item_selected.connect(_on_item_selected)

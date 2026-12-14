@@ -23,7 +23,6 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_wq7j0")
 script = ExtResource("2_k2iwn")
-label_text = null
 
 [node name="HeaderRow" type="HBoxContainer" parent="." unique_id=744389473]
 layout_mode = 2
@@ -44,8 +43,24 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
+[node name="EnumEditor" type="OptionButton" parent="ModeContainer" unique_id=783132449]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="BoolEditor" type="CheckBox" parent="ModeContainer" unique_id=872560011]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ColorEditor" type="ColorPickerButton" parent="ModeContainer" unique_id=1493458776]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
 [node name="OpcTagEditor" type="HBoxContainer" parent="ModeContainer" unique_id=1341485621]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 
 [node name="PanelContainer" type="PanelContainer" parent="ModeContainer/OpcTagEditor" unique_id=667935780]

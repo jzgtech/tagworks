@@ -37,10 +37,10 @@ func add_dynamic_field(prop: String, lbl: String, props: ReactiveDictionary) -> 
 			else _constant_auto_editor_factory(field)
 		),
 		ReactiveDynamicField.SourceType.SCRIPT: _script_editor_factory(field),
-		ReactiveDynamicField.SourceType.OPC_TAG: _tag_editor_factory(field.tag_binding),
+		ReactiveDynamicField.SourceType.TAG: _tag_editor_factory(field.tag_binding),
 	}
 	if is_vector:
-		factories[ReactiveDynamicField.SourceType.OPC_TAG_ARRAY] = _tag_array_editor_factory(field)
+		factories[ReactiveDynamicField.SourceType.TAG_ARRAY] = _tag_array_editor_factory(field)
 
 	_build_field_row(lbl, field, factories, _panel._properties)
 

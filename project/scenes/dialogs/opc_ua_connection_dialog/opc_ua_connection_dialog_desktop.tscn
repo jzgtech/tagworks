@@ -10,7 +10,7 @@
 [node name="ConnectionDialog" type="Window" unique_id=425608285]
 oversampling_override = 1.0
 initial_position = 2
-size = Vector2i(550, 450)
+size = Vector2i(850, 450)
 script = ExtResource("2_clf01")
 
 [node name="Panel" type="Panel" parent="." unique_id=1420481827]

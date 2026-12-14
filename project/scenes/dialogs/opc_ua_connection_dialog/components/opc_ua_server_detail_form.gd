@@ -8,7 +8,6 @@ extends VBoxContainer
 signal edited
 
 @onready var display_name_edit:        LineEdit      = %DisplayNameEdit
-@onready var mock_check_button:        CheckButton   = %MockCheckButton
 @onready var endpoint_edit:            LineEdit      = %EndpointEdit
 @onready var security_policy_option:   OptionButton  = %SecurityPolicyOption
 @onready var message_mode_option:      OptionButton  = %MessageModeOption
@@ -21,7 +20,6 @@ signal edited
 var _loading: bool = false
 
 func _ready() -> void:
-	mock_check_button.visible = OS.is_debug_build()
 	_populate_option_buttons()
 	_connect_signals()
 
@@ -38,7 +36,6 @@ func _populate_option_buttons() -> void:
 
 func _connect_signals() -> void:
 	display_name_edit.focus_exited.connect(_emit_edited)
-	mock_check_button.toggled.connect(_on_mock_check_button_toggled)
 	endpoint_edit.focus_exited.connect(_emit_edited)
 	username_edit.focus_exited.connect(_emit_edited)
 	password_edit.focus_exited.connect(_emit_edited)
@@ -53,17 +50,6 @@ func _emit_edited() -> void:
 	if _loading:
 		return
 	edited.emit()
-
-func _on_mock_check_button_toggled(toggled_on: bool) -> void:
-	endpoint_edit.editable = not toggled_on
-	security_policy_option.disabled = toggled_on
-	message_mode_option.disabled = toggled_on
-	username_edit.editable = not toggled_on
-	password_edit.editable = not toggled_on
-	poll_interval_spin.editable = not toggled_on
-	reconnect_interval_spin.editable = not toggled_on
-	max_attempts_spin.editable = not toggled_on
-	_emit_edited()
 
 # ── Public API ─────────────────────────────────────────────────────────────
 
@@ -86,7 +72,6 @@ func load_config(cfg: ReactiveOpcUaServer) -> void:
 
 func commit_to(cfg: ReactiveOpcUaServer) -> void:
 	cfg.display_name.value           = display_name_edit.text.strip_edges()
-	cfg.is_mock.value                = mock_check_button.button_pressed
 	cfg.endpoint_url.value           = endpoint_edit.text.strip_edges()
 	cfg.security_policy.value        = security_policy_option.get_item_text(
 									 security_policy_option.selected)

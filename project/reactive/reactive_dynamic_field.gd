@@ -1,8 +1,30 @@
 class_name ReactiveDynamicField
 extends Reactive
 
-enum SourceType { CONSTANT, OPC_TAG, OPC_TAG_ARRAY, SCRIPT }
+enum SourceType {
+	CONSTANT = 0,
+	TAG = 1,
+	TAG_ARRAY = 2,
+	EXPRESSION = 3,
+	SCRIPT = 4,
+}
 
+# Bitmask flags for restricting allowed sources per field
+enum SourceFlag {
+	CONSTANT = 1 << 0,
+	TAG = 1 << 1,
+	TAG_ARRAY = 1 << 2,
+	EXPRESSION = 1 << 3,
+	SCRIPT = 1 << 4,
+	
+	STATIC_ONLY = CONSTANT,
+	ALL_SCALAR = CONSTANT | TAG | EXPRESSION | SCRIPT,
+	ALL_ARRAY = CONSTANT | TAG_ARRAY | EXPRESSION | SCRIPT,
+	ALL = 31
+}
+
+var allowed_sources      : ReactiveInt
+var enum_options         : ReactiveDictionary
 var source_type          : ReactiveInt
 var constant_value       : ReactiveVariant
 var tag_binding          : ReactiveOpcUaTagBinding
@@ -18,17 +40,19 @@ var _is_deserializing    : bool = false
 var _is_vector_field     : bool = false
 var _vector_type         : int = TYPE_NIL
 
-func _init(default_value: Variant = null, initial_owner: Reactive = null, label: String = "ReactiveDynamicField") -> void:
+func _init(default_value: Variant = null, initial_owner: Reactive = null, label: String = "ReactiveDynamicField", p_allowed_sources: int = SourceFlag.ALL_SCALAR) -> void:
 	super._init(initial_owner, label)
 
-	_is_vector_field = _is_array_like(default_value)
-	_vector_type      = typeof(default_value)
+	_is_vector_field    = _is_array_like(default_value)
+	_vector_type        = typeof(default_value)
 
-	source_type       = ReactiveInt.new(SourceType.CONSTANT, self, "source_type")
-	constant_value    = ReactiveVariant.new(default_value, self, "constant_value")
-	tag_binding        = ReactiveOpcUaTagBinding.new({}, self, "tag_binding")
+	allowed_sources     = ReactiveInt.new(p_allowed_sources, self, "allowed_sources")
+	enum_options        = ReactiveDictionary.new({}, self, "enum_options")
+	source_type         = ReactiveInt.new(SourceType.CONSTANT, self, "source_type")
+	constant_value      = ReactiveVariant.new(default_value, self, "constant_value")
+	tag_binding         = ReactiveOpcUaTagBinding.new({}, self, "tag_binding")
 	tag_array_binding   = ReactiveOpcUaTagArrayBinding.new(self, "tag_array_binding")
-	script_source      = ReactiveString.new("", self, "script_source")
+	script_source       = ReactiveString.new("", self, "script_source")
 	resolved            = ReactiveVariant.new(default_value, self, "resolved")
 
 	source_type.connect_self_changed(func(_s: ReactiveInt) -> void: _rebind())
@@ -67,9 +91,9 @@ func _rebind() -> void:
 	match source_type.value:
 		SourceType.CONSTANT:
 			resolved.value = constant_value.value
-		SourceType.OPC_TAG:
+		SourceType.TAG:
 			_bind_tag()
-		SourceType.OPC_TAG_ARRAY:
+		SourceType.TAG_ARRAY:
 			_bind_tag_array()
 		SourceType.SCRIPT:
 			_bind_script()

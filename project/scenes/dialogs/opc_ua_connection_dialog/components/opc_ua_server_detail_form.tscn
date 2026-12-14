@@ -1,8 +1,10 @@
 [gd_scene format=3 uid="uid://cua07jkkaxfta"]
 
 [ext_resource type="Script" uid="uid://8wi3j1nwp3am" path="res://scenes/dialogs/opc_ua_connection_dialog/components/opc_ua_server_detail_form.gd" id="1_s4yny"]
+[ext_resource type="Theme" uid="uid://be2f5ad1wm1f4" path="res://resources/dark_theme.tres" id="1_vpojl"]
 
 [node name="OpcUaServerDetailForm" type="VBoxContainer" unique_id=56569965]
+theme = ExtResource("1_vpojl")
 script = ExtResource("1_s4yny")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1521361351]
@@ -17,12 +19,6 @@ text = "Display name:"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-
-[node name="MockCheckButton" type="CheckButton" parent="HBoxContainer" unique_id=1058167777]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-text = "Mock"
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="." unique_id=17846351]
 layout_mode = 2

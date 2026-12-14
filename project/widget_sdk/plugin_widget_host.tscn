@@ -18,7 +18,7 @@ corner_radius_bottom_left = 4
 corner_detail = 12
 
 [node name="PluginWidgetHost" type="PanelContainer" unique_id=954027860]
-custom_minimum_size = Vector2(10, 10)
+custom_minimum_size = Vector2(60, 60)
 offset_right = 10.0
 offset_bottom = 10.0
 size_flags_horizontal = 0
