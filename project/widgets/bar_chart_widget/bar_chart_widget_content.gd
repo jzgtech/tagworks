@@ -14,7 +14,7 @@ func bind(reactive_widget: ReactiveWidget) -> void:
 	_value = float(_value_field.resolved.value)
 	
 	for prop: String in ["min_value", "max_value", "bar_color", "warning_threshold", "warning_color", "no_data_color", "show_extremes", "extremes_color"]:
-		var field: ReactiveConstantField = data.properties.value[prop]
+		var field: ReactiveDynamicField = data.properties.value[prop]
 		field.resolved.connect_self_changed(func(_r: ReactiveVariant) -> void: queue_redraw())
 
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -35,8 +35,8 @@ func _on_mouse_exited() -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var min_value: float = data.properties.value["min_value"].resolved.value
-	var max_value: float = data.properties.value["max_value"].resolved.value
+	var min_value: float = data.properties.value["min_value"].resolved.value as float
+	var max_value: float = data.properties.value["max_value"].resolved.value as float
 	var bar_color: Color = data.properties.value["bar_color"].resolved.value
 	var warning_threshold: float = data.properties.value["warning_threshold"].resolved.value
 	var warning_color: Color = data.properties.value["warning_color"].resolved.value
@@ -75,6 +75,6 @@ func _exit_tree() -> void:
 		_value_field.resolved.reactive_changed.disconnect(_on_value_resolved)
 
 	for prop: String in ["min_value", "max_value", "bar_color", "warning_threshold", "warning_color", "no_data_color", "show_extremes", "extremes_color"]:
-		var field: ReactiveConstantField = data.properties.value[prop]
+		var field: ReactiveDynamicField = data.properties.value[prop]
 		if field.resolved.reactive_changed.is_connected(queue_redraw):
 			field.resolved.reactive_changed.disconnect(queue_redraw)

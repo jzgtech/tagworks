@@ -1,11 +1,13 @@
 {
-  "id": "com.vendor.text_input_widget",
+  "id": "com.jzgtech.text_input",
   "name": "Text Input",
   "version": "1.0.0",
   "api_version": "1",
-  "entry_scene": "text_input_widget.tscn",
+  "backend_script": "text_input_widget.gd",
+  "content_scene": "text_input_widget_content.tscn",
+  "inspector_scene": "text_input_widget_inspector.tscn",
   "icon": "icon.svg",
   "is_container": false,
-  "author": "Vendor Name",
-  "description": "A simple text input widget."
+  "author": "JZG Technology Limited",
+  "description": "A simple text_input widget."
 }

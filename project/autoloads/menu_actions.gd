@@ -192,11 +192,19 @@ func _create_action_shortcut(action_name: StringName) -> Shortcut:
 
 	for ev: InputEvent in events:
 		if ev is InputEventKey:
-			key_events.append(ev)
+			# Duplicate so we don't mutate the global InputMap event
+			var display_ev: InputEventKey = ev.duplicate() as InputEventKey
+			
+			# Convert physical key to standard keycode so " - Physical" isn't appended
+			if display_ev.keycode == KEY_NONE and display_ev.physical_keycode != KEY_NONE:
+				display_ev.keycode = DisplayServer.keyboard_get_keycode_from_physical(display_ev.physical_keycode)
+				display_ev.physical_keycode = KEY_NONE
+				
+			key_events.append(display_ev)
 
 	if key_events.is_empty():
 		return null
 
-	var shortcut := Shortcut.new()
+	var shortcut: Shortcut = Shortcut.new()
 	shortcut.events = key_events
 	return shortcut

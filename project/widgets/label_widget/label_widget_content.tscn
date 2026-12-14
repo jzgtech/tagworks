@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://y1soj8cvap4c"]
+
+[ext_resource type="Theme" uid="uid://be2f5ad1wm1f4" path="res://resources/dark_theme.tres" id="1_ryta7"]
+[ext_resource type="Script" uid="uid://caf0wgpk6vprv" path="res://widgets/label_widget/label_widget_content.gd" id="2_mk2y7"]
+
+[node name="Label" type="Label" unique_id=1873216452]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_ryta7")
+script = ExtResource("2_mk2y7")

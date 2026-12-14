@@ -11,7 +11,7 @@ func _ready() -> void:
 	close_requested.connect(_on_close_pressed)
 	
 	# Safely grab the close button only if this scene variant includes it
-	var close_button := get_node_or_null("%CloseButton") as Button
+	var close_button: Button = get_node_or_null("%CloseButton") as Button
 	if close_button:
 		close_button.pressed.connect(_on_close_pressed)
 		# Uncomment the line below if you share one scene and want to auto-hide on desktop:

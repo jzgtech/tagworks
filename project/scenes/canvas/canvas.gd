@@ -337,7 +337,7 @@ func spawn_widget(scene: PackedScene) -> void:
 		print("--- Attaching Widget '%s' to Parent ---" % widget.name)
 		print("Resolved Parent: %s | Path: %s | Size: %s" % [
 			parent.name,
-			parent.get_path() if parent.is_inside_tree() else "<Not in SceneTree>",
+			str(parent.get_path()) if parent.is_inside_tree() else "<Not in SceneTree>",
 			str(parent.size)
 		])
 		parent.print_tree_pretty()

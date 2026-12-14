@@ -1,5 +1,5 @@
 {
-  "id": "com.vendor.bar_chart_widget",
+  "id": "com.jzgtech.bar_chart_widget",
   "name": "Bar Chart",
   "version": "1.0.0",
   "api_version": "1",
@@ -8,7 +8,7 @@
   "inspector_scene": "bar_chart_widget_inspector.tscn",
   "icon": "icon.svg",
   "is_container": false,
-  "author": "Vendor Name",
+  "author": "JZG Technology Limited",
   "description": "A simple bar chart widget.",
   
   "properties": [

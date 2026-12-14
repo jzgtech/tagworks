@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://dajwai6j8nqvu"]
+
+[ext_resource type="Theme" uid="uid://be2f5ad1wm1f4" path="res://resources/dark_theme.tres" id="1_2rbab"]
+[ext_resource type="Script" uid="uid://calohew1ec5qf" path="res://widgets/text_input_widget/text_input_widget_content.gd" id="2_2rbab"]
+
+[node name="TextInput" type="LineEdit" unique_id=666651008]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_2rbab")
+script = ExtResource("2_2rbab")

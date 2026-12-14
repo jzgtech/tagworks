@@ -1,5 +1,5 @@
 {
-  "id": "com.vendor.button_widget",
+  "id": "com.jzgtech.button_widget",
   "name": "Button",
   "version": "1.0.0",
   "api_version": "1",
@@ -8,6 +8,6 @@
   "inspector_scene": "button_widget_inspector.tscn",
   "icon": "icon.svg",
   "is_container": false,
-  "author": "Vendor Name",
+  "author": "JZG Technology Limited",
   "description": "A simple clickable button widget."
 }

@@ -1,11 +1,13 @@
 {
-  "id": "com.vendor.label_widget",
+  "id": "com.jzgtech.label",
   "name": "Label",
   "version": "1.0.0",
   "api_version": "1",
-  "entry_scene": "label_widget.tscn",
+  "backend_script": "label_widget.gd",
+  "content_scene": "label_widget_content.tscn",
+  "inspector_scene": "label_widget_inspector.tscn",
   "icon": "icon.svg",
   "is_container": false,
-  "author": "Vendor Name",
+  "author": "JZG Technology Limited",
   "description": "A simple label widget."
 }
