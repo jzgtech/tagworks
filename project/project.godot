@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="TagWorks"
-config/version="0.1.3-alpha"
+config/version="0.1.4-alpha"
 run/main_scene="uid://dcgh5l37a2nx2"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="TagWorks"
