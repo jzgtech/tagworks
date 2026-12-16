@@ -451,7 +451,8 @@ func _open_browser_for_server(server_id: String, on_picked: Callable = Callable(
 
 	var browse_nodes: Node = WindowManager.open_window("browse_nodes", {
 		"size": Vector2i(700, 500),
-		"callbacks": callbacks
+		"callbacks": callbacks,
+		"auto_popup": true
 	}) as BrowseNodes
 	browse_nodes.browse(server, has_callback)
 

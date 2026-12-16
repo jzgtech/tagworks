@@ -16,6 +16,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_l4mf0")
+theme_type_variation = &"PanelContainer_MainEditing"
 script = ExtResource("2_krsav")
 
 [node name="SafeAreaContainer" type="MarginContainer" parent="." unique_id=596542933]

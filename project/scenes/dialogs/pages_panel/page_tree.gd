@@ -1,21 +1,34 @@
 extends Tree
 
-const BUTTON_ID_ADD: int = 5
+const BUTTON_ID_ADD:    int = 5
 const BUTTON_ID_DELETE: int = 10
+const BUTTON_ID_EDIT:   int = 15
+
+var icon_add: Texture2D
+var icon_delete: Texture2D
+var icon_edit: Texture2D
 
 var hovered_item: TreeItem = null
+var selected_item: TreeItem = null
 var placeholder: PlaceholderTexture2D = PlaceholderTexture2D.new()
 
 func _ready() -> void:
 	placeholder.size = Vector2(16, 16)
+	icon_add = get_theme_icon("add")
+	icon_delete = get_theme_icon("delete")
+	icon_edit = get_theme_icon("edit")
+	
 	set_process_input(true)
 	button_clicked.connect(_on_button_clicked)
+	item_selected.connect(_on_item_selected)
 	mouse_exited.connect(_on_mouse_exited)
+	
+	AppState.edit_mode.connect_self_changed(_on_edit_mode_changed)
 
 func _gui_input(event: InputEvent) -> void:
 	if AppState.runtime_only.value:
 		return
-	if event is InputEventMouseMotion:
+	if event is InputEventMouseMotion and BreakpointManager.is_desktop():
 		var mouse_pos: Vector2 = get_local_mouse_position()
 		var current_item: TreeItem = get_item_at_position(mouse_pos)
 		
@@ -29,20 +42,43 @@ func _gui_input(event: InputEvent) -> void:
 			if hovered_item:
 				_on_item_entered(hovered_item)
 
+func _on_item_selected() -> void:
+	if AppState.runtime_only.value:
+		return
+	
+	var current_selected: TreeItem = get_selected()
+	
+	# Clear buttons from the previously selected item
+	if selected_item and is_instance_valid(selected_item) and selected_item != current_selected:
+		_clear_item_buttons(selected_item)
+	
+	selected_item = current_selected
+	
+	# Add buttons to the newly selected item on non-desktop breakpoints
+	if not BreakpointManager.is_desktop() and selected_item and is_instance_valid(selected_item):
+		_add_item_buttons(selected_item)
+
 func _on_item_entered(item: TreeItem) -> void:
 	if item and is_instance_valid(item):
-		# Fix 1: Clear buttons first to ensure duplicates are never made
-		_clear_item_buttons(item)
-		
-		item.add_button(0, placeholder, BUTTON_ID_ADD, false, "Add Child Page")
-		item.add_button(0, placeholder, BUTTON_ID_DELETE, false, "Delete Page")
+		_add_item_buttons(item)
 
 func _on_item_exited(item: TreeItem) -> void:
 	if item and is_instance_valid(item):
 		_clear_item_buttons(item)
-	# Fix 2: Don't clear hovered_item here, handle it in the event loop
 
-# Fix 3: Extracted logic to completely ensure buttons are gone
+func _add_item_buttons(item: TreeItem) -> void:
+	_clear_item_buttons(item)
+	if AppState.edit_mode.value:
+		item.add_button(0, icon_add, BUTTON_ID_ADD, false, "Add Child Page")
+		item.add_button(0, icon_delete, BUTTON_ID_DELETE, false, "Delete Page")
+		item.add_button(0, icon_edit, BUTTON_ID_EDIT, false, "Edit Page")
+
+func _on_edit_mode_changed(_edit_mode: ReactiveBool) -> void:
+	# Refresh buttons immediately on whichever item is currently active
+	var active_item: TreeItem = hovered_item if BreakpointManager.is_desktop() else selected_item
+	if active_item and is_instance_valid(active_item):
+		_add_item_buttons(active_item)
+
 func _clear_item_buttons(item: TreeItem) -> void:
 	if item and is_instance_valid(item):
 		# Wipes every button in column 0 safely and instantly
@@ -55,7 +91,6 @@ func _notification(what: int) -> void:
 func _on_mouse_exited() -> void:
 	_clear_all_hover_states()
 
-# Fix 4: Centralized fallback cleanup function
 func _clear_all_hover_states() -> void:
 	if hovered_item and is_instance_valid(hovered_item):
 		_clear_item_buttons(hovered_item)
@@ -82,3 +117,5 @@ func _on_button_clicked(item: TreeItem, _column: int, id: int, mouse_button_idx:
 				project.add_page(new_page)
 		elif id == BUTTON_ID_DELETE:
 			AppState.current_project.remove_page(page.page_id.value)
+		elif id == BUTTON_ID_EDIT:
+			IntentBus.edit_page_requested.emit(page)

@@ -87,6 +87,7 @@ func new_project() -> void:
 	current_project.reset_to_default()
 	_reset_selection_state()
 	current_project.is_loaded.value = true
+	edit_mode.value = true
 
 ## Closes the current project, returning to the default empty state.
 func close_project() -> void:

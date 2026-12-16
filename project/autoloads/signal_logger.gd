@@ -1,4 +1,3 @@
-# autoloads/signal_logger.gd
 extends Node
 
 const ENABLED:       bool   = true

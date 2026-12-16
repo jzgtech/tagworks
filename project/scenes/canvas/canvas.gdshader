@@ -4,13 +4,13 @@ render_mode unshaded;
 // --- CONFIGURATION PARAMETERS ---
 uniform vec2 panel_size = vec2(800.0, 600.0);                             
 
-uniform vec4 base_bg_color : source_color = vec4(0.08, 0.09, 0.11, 1.0);  
+uniform vec4 base_bg_color : source_color = vec4(0.11, 0.11, 0.11, 1.0);  
 uniform vec4 edit_bg_color : source_color = vec4(0.05, 0.12, 0.22, 1.0);  
 uniform vec4 grid_color : source_color = vec4(0.15, 0.35, 0.65, 0.35);    
 
 // Dynamic Border Colors
 uniform vec4 view_border_color : source_color = vec4(1.0, 1.0, 1.0, 0.15); 
-uniform vec4 edit_border_color : source_color = vec4(1.0, 0.65, 0.0, 0.8); 
+uniform vec4 edit_border_color : source_color = vec4(1.0, 1.0, 1.0, 0.15); 
 
 uniform float border_thickness : hint_range(0.0, 10.0) = 2.0;            
 uniform float corner_radius : hint_range(0.0, 200.0) = 12.0;             

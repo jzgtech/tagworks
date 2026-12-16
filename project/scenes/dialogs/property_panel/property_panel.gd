@@ -1,11 +1,13 @@
 class_name PropertyPanel
 extends PanelContainer
 
-var _current_target: ReactiveWidget  = null
+const PAGE_INSPECTOR_SCENE: PackedScene = preload("res://scenes/dialogs/property_panel/page_settings_inspector.tscn")
+
+var _current_widget: ReactiveWidget = null
+var _current_page: ReactivePage = null
 var _current_widget_node: BaseWidget = null
 
-@onready var _properties : VBoxContainer = %Properties
-@onready var _events :     VBoxContainer = %Events
+@onready var _content_slot: Control = %ContentSlot
 
 signal property_changed(p: String, v: Variant)
 
@@ -13,30 +15,39 @@ signal property_changed(p: String, v: Variant)
 
 func _ready() -> void:
 	AppState.selected_widgets.connect_self_changed(_on_selected_widgets_changed)
+	IntentBus.edit_page_requested.connect(_on_edit_page_requested)
 
-# ── AppState Handlers ─────────────────────────────────────────────────────────
+# ── AppState & Public Handlers ────────────────────────────────────────────────
 
 func _on_selected_widgets_changed(selected_widgets: ReactiveArray) -> void:
 	if selected_widgets.size() != 1:
+		# Only clear if we aren't currently inspecting a page
+		if _current_page == null:
+			clear()
 		return
-	if _current_widget_node != null and property_changed.is_connected(_current_widget_node._on_property_changed):
-		property_changed.disconnect(_current_widget_node._on_property_changed)
-	_current_widget_node = null
 
-	_current_target = selected_widgets.get_at(0) as ReactiveWidget
-	if _current_target == null:
+	var widget: ReactiveWidget = selected_widgets.get_at(0) as ReactiveWidget
+	if widget == null:
 		clear()
 		return
 
-	_current_widget_node = get_widget_node(_current_target)
+	load_widget(widget)
+
+func _on_edit_page_requested(page: ReactivePage) -> void:
+	load_page(page)
+
+func load_widget(widget: ReactiveWidget) -> void:
+	clear()
+	_current_widget = widget
+
+	_current_widget_node = get_widget_node(_current_widget)
 	if _current_widget_node == null:
-		push_warning("No live node found for widget_id: %s" % _current_target.widget_id)
-	else:
-		property_changed.connect(_current_widget_node._on_property_changed)
+		push_warning("No live node found for widget_id: %s" % _current_widget.widget_id)
+		return
 
-	_load_widget(_current_widget_node)
+	property_changed.connect(_current_widget_node._on_property_changed)
+	_mount_widget_inspector(_current_widget_node)
 
-#TODO: Update this to be more efficient!
 func get_widget_node(w: ReactiveWidget) -> BaseWidget:
 	return _find_widget(get_tree().root, w)
 
@@ -49,53 +60,53 @@ func _find_widget(node: Node, widget_id: ReactiveWidget) -> BaseWidget:
 			return found
 	return null
 
-# ── Clear / Load ──────────────────────────────────────────────────────────────
-
-func clear() -> void:
-	_current_target  = null
-	for child: Node in _properties.get_children():
-		child.queue_free()
-	for child: Node in _events.get_children():
-		child.queue_free()
-
-func _load_widget(node: Node) -> void:
-	var base_widget: BaseWidget = node as BaseWidget
-	if base_widget == null:
-		push_warning("Properties panel: node '%s' is not a BaseWidget." % node.name)
+func load_page(page: ReactivePage) -> void:
+	if page == null:
+		clear()
 		return
 
-	# 1. Clear any existing children inside %ContentSlot
-	for child: Node in %ContentSlot.get_children():
+	clear()
+	_current_page = page
+
+	# Ensure widget selection doesn't fight with page inspection
+	AppState.selected_widgets.clear()
+
+	_mount_page_inspector(page)
+
+# ── Clear / Mount ─────────────────────────────────────────────────────────────
+
+func clear() -> void:
+	if _current_widget_node != null and property_changed.is_connected(_current_widget_node._on_property_changed):
+		property_changed.disconnect(_current_widget_node._on_property_changed)
+
+	_current_widget = null
+	_current_page = null
+	_current_widget_node = null
+
+	for child: Node in _content_slot.get_children():
 		child.queue_free()
 
-	# 2. Search AppState.registered_widgets for the matching inspector_scene
-	var wed: WidgetExtensionDescriptor = AppState.loaded_widget_extensions.get_entry(base_widget.data.widget_type.value) as WidgetExtensionDescriptor
+func _mount_widget_inspector(base_widget: BaseWidget) -> void:
+	var wed: WidgetExtensionDescriptor = AppState.loaded_widget_extensions.get_entry(
+		base_widget.data.widget_type.value
+	) as WidgetExtensionDescriptor
 	var inspector_scene: PackedScene = wed.inspector_scene
 
-	# 3. Instantiate and add the inspector scene if found
 	if inspector_scene != null:
 		var inspector_instance: Node = inspector_scene.instantiate()
-		%ContentSlot.add_child(inspector_instance)
-		
-		# Optional: Pass the target widget reference to the new inspector if it expects one
+		_content_slot.add_child(inspector_instance)
 		if inspector_instance.has_method("bind"):
 			inspector_instance.bind(base_widget.data)
 	else:
-		# Fallback to the default property builder if no custom inspector scene is registered
 		base_widget.build_properties(WidgetPropertyBuilder.new(self))
 
+func _mount_page_inspector(page: ReactivePage) -> void:
+	if PAGE_INSPECTOR_SCENE == null:
+		push_warning("PropertyPanel: PAGE_INSPECTOR_SCENE is not assigned.")
+		return
 
-# ── Helpers ───────────────────────────────────────────────────────────────────
+	var page_inspector: Node = PAGE_INSPECTOR_SCENE.instantiate()
+	_content_slot.add_child(page_inspector)
 
-## Looks up a ReactiveOpcUaServer by id within the current project.
-## Returns null if no project is loaded or no server matches.
-func _find_server_config(server_id: String) -> ReactiveOpcUaServer:
-	var project: ReactiveProject = AppState.current_project.value
-	if project == null:
-		return null
-
-	for server: ReactiveOpcUaServer in project.servers.values():
-		if server.id.value == server_id:
-			return server
-
-	return null
+	if page_inspector.has_method("bind"):
+		page_inspector.bind(page)

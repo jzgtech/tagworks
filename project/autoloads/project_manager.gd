@@ -38,17 +38,14 @@ func _on_new_project_requested() -> void:
 	last_error.value = ""
 	AppState.new_project()
 
-
 func _on_save_project_requested() -> void:
 	if AppState.current_project.file_path.value.is_empty():
 		_on_save_project_as_dialog_requested()
 		return
 	_save(AppState.current_project.file_path.value)
 
-
 func _on_save_project_as_requested(path: String) -> void:
 	_save(path)
-
 
 func _on_open_project_requested(path: String) -> void:
 	last_error.value = ""

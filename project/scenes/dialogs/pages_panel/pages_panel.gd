@@ -7,7 +7,7 @@ extends Control
 # ─────────────────────────────────────────────
 
 @onready var _add_page_button_container : CenterContainer = %AddPageButtonContainer
-@onready var _add_page_button           : Button        = %AddPageButton
+@onready var _add_page_button           : Button          = %AddPageButton
 @onready var _page_tree        : Tree          = %PageTree
 @onready var _context_menu     : PopupMenu     = %PageContextMenu
 
@@ -118,7 +118,10 @@ func _build_item(parent: TreeItem, page: ReactivePage) -> TreeItem:
 
 func _create_item(parent: TreeItem, page: ReactivePage) -> TreeItem:
 	var item: TreeItem = _page_tree.create_item(parent)
-	item.set_text(0, page.page_name.value)
+	if page.is_default.value:
+		item.set_text(0, "★ " + page.page_name.value)
+	else:
+		item.set_text(0, page.page_name.value)
 	item.set_metadata(0, page)
 	item.set_editable(0, false)
 

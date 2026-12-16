@@ -133,7 +133,7 @@ func _get_window_scene(window_key: String) -> PackedScene:
 		return scene_variants.get("mobile", null)
 
 ## Opens (or refocuses) a window.
-##
+##w
 ## options:
 ##   "params"    : Dictionary of properties to set on the instance
 ##                 (e.g. { "file_mode": FileDialog.FILE_MODE_OPEN_FILE })
@@ -141,6 +141,7 @@ func _get_window_scene(window_key: String) -> PackedScene:
 ##                 ONE_SHOT so repeated opens don't stack handlers
 ##   "size"      : Vector2i popup size override (ignored when forced full screen)
 ##   "force_new" : bool, bypasses the cached instance and creates a new one
+##   "auto_popup": bool, open window as popup
 func open_window(window_key: String, options: Dictionary = {}) -> Node:
 	var params: Dictionary = options.get("params", {})
 	var callbacks: Dictionary = options.get("callbacks", {})

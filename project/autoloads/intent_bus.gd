@@ -7,6 +7,8 @@ signal create_page_requested(page_name: String)
 signal delete_page_requested(page: ReactivePage)
 @warning_ignore("unused_signal")
 signal rename_page_requested(page: ReactivePage, new_name: String)
+@warning_ignore("unused_signal")
+signal edit_page_requested(page: ReactivePage)
 
 # ── Widgets ───────────────────────────────────────────────────────────────────
 @warning_ignore("unused_signal")

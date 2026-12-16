@@ -59,6 +59,7 @@ func _update_ui_visibility(_origin: Reactive = null) -> void:
 
 	inspector_container.visible = is_loaded and not runtime_only
 	page_container.visible = is_loaded
+	theme_type_variation = "PanelContainer_MainEditing" if AppState.edit_mode.value else "PanelContainer_Main"
 
 # ── System ────────────────────────────────────────────────────────────────────
 func _on_os_theme_changed() -> void:

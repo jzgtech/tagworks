@@ -1,11 +1,22 @@
 [gd_resource type="Theme" format=3 uid="uid://be2f5ad1wm1f4"]
 
+[ext_resource type="Texture2D" uid="uid://ddno3lnnpx35y" path="res://resources/icons/plus.svg" id="1_am47r"]
+[ext_resource type="Texture2D" uid="uid://cx0ca50fvox5g" path="res://resources/icons/trash.svg" id="2_ituaa"]
+[ext_resource type="Texture2D" uid="uid://cssufdjk6ktrj" path="res://resources/icons/settings-2.svg" id="3_vpu3r"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6x1a3"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_opt75"]
-bg_color = Color(0.078431375, 0.078431375, 0.078431375, 1)
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vpu3r"]
+bg_color = Color(0.16078432, 0.16078432, 0.16078432, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.65, 0, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ihqd5"]
 bg_color = Color(0.078431375, 0.078431375, 0.078431375, 1)
@@ -18,6 +29,34 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_t7obh"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.6509804, 0, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_opt75"]
+bg_color = Color(0.08627451, 0.08627451, 0.08627451, 1)
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_am47r"]
+bg_color = Color(0.08627451, 0.08627451, 0.08627451, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.65, 0, 1)
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+corner_detail = 16
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0m8lx"]
 draw_center = false
@@ -78,10 +117,17 @@ corner_radius_bottom_left = 8
 [resource]
 CanvasContainer/base_type = &"TabContainer"
 CanvasContainer/styles/panel = SubResource("StyleBoxEmpty_6x1a3")
-MainDesktop/base_type = &"Panel"
-MainDesktop/styles/panel = SubResource("StyleBoxFlat_opt75")
+PagesPanelEditing/base_type = &"PanelContainer"
+PagesPanelEditing/styles/panel = SubResource("StyleBoxFlat_vpu3r")
 Panel/styles/panel = SubResource("StyleBoxFlat_ihqd5")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_5invh")
+PanelContainer_Main/base_type = &"PanelContainer"
+PanelContainer_MainEditing/base_type = &"PanelContainer"
+PanelContainer_MainEditing/styles/panel = SubResource("StyleBoxFlat_t7obh")
+Panel_Main/base_type = &"Panel"
+Panel_Main/styles/panel = SubResource("StyleBoxFlat_opt75")
+Panel_MainEditing/base_type = &"Panel"
+Panel_MainEditing/styles/panel = SubResource("StyleBoxFlat_am47r")
 RecentProjectsList/base_type = &"ScrollContainer"
 RecentProjectsList/styles/panel = SubResource("StyleBoxFlat_0m8lx")
 TabBar/constants/tab_separation = 4
@@ -97,5 +143,7 @@ TabContainer/styles/tab_hovered = SubResource("StyleBoxFlat_ucq4j")
 TabContainer/styles/tab_selected = SubResource("StyleBoxFlat_ha1y0")
 TabContainer/styles/tab_unselected = SubResource("StyleBoxEmpty_ic263")
 TabContainer/styles/tabbar_background = SubResource("StyleBoxFlat_sql5f")
-Tree/constants/v_separation = 0
+Tree/icons/add = ExtResource("1_am47r")
+Tree/icons/delete = ExtResource("2_ituaa")
+Tree/icons/edit = ExtResource("3_vpu3r")
 Tree/styles/panel = SubResource("StyleBoxFlat_ituaa")

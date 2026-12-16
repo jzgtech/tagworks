@@ -1,0 +1,79 @@
+[gd_scene format=3 uid="uid://buad64wku3l6g"]
+
+[ext_resource type="Theme" uid="uid://be2f5ad1wm1f4" path="res://resources/dark_theme.tres" id="1_iij8f"]
+[ext_resource type="Script" uid="uid://hwdyngw43whm" path="res://scenes/dialogs/property_panel/page_settings_inspector.gd" id="2_obop6"]
+
+[node name="PageSettingsInspector" type="VBoxContainer" unique_id=1068530826]
+offset_right = 258.0
+offset_bottom = 94.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("1_iij8f")
+script = ExtResource("2_obop6")
+
+[node name="Name" type="HBoxContainer" parent="." unique_id=1674249512]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Name" unique_id=232130145]
+layout_mode = 2
+text = "Name"
+
+[node name="Control" type="Control" parent="Name" unique_id=383425045]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="NameLineEdit" type="LineEdit" parent="Name" unique_id=1993095985]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+
+[node name="Width" type="HBoxContainer" parent="." unique_id=505676882]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Width" unique_id=2144421259]
+layout_mode = 2
+text = "Height"
+
+[node name="Control" type="Control" parent="Width" unique_id=682607728]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="WidthSpinBox" type="SpinBox" parent="Width" unique_id=1490369252]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+
+[node name="Height" type="HBoxContainer" parent="." unique_id=355403686]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Height" unique_id=1875184315]
+layout_mode = 2
+text = "Width"
+
+[node name="Control" type="Control" parent="Height" unique_id=2076178911]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HeightSpinBox" type="SpinBox" parent="Height" unique_id=1988468526]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+
+[node name="HeightSpinBox" type="SpinBox" parent="Height/HeightSpinBox" unique_id=396150661]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 0
+
+[node name="Default" type="HBoxContainer" parent="." unique_id=1190185988]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Default" unique_id=1496741939]
+layout_mode = 2
+text = "Default"
+
+[node name="Control" type="Control" parent="Default" unique_id=1974984315]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DefaultCheckButton" type="CheckButton" parent="Default" unique_id=895466061]
+unique_name_in_owner = true
+layout_mode = 2
