@@ -29,6 +29,12 @@ func _ready() -> void:
     root_menu.add_submenu_item("Edit", "EditMenu")
     root_menu.add_submenu_item("Server", "ServerMenu")
 
+    if OS.get_name() != "macOS":
+        var help_menu: PopupMenu = _build_submenu(root_menu, "HelpMenu")
+        MenuActions.populate_popup(help_menu, MenuActions.HELP_ITEMS)
+        help_menu.id_pressed.connect(MenuActions.handle_help_action)
+        root_menu.add_submenu_item("Help", "HelpMenu")
+
     _menu_button.about_to_popup.connect(_position_root_menu)
 
     _edit_mode_toggle.toggled.connect(

@@ -2,16 +2,29 @@
 
 [ext_resource type="Script" uid="uid://b5uyhhaq24c5j" path="res://scenes/safe_area_container.gd" id="1_oa2cj"]
 [ext_resource type="Texture2D" uid="uid://dxy3mppjwsw77" path="res://resources/icon.svg" id="2_oa2cj"]
+[ext_resource type="Script" path="res://scenes/dialogs/about/about.gd" id="3_about"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_version"]
+bg_color = Color(0.078431375, 0.11764706, 0.1764706, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.3764706, 0.54509807, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="About" type="Window" unique_id=980154428]
 oversampling_override = 1.0
 title = "About"
 initial_position = 2
-size = Vector2i(450, 400)
-unresizable = true
+size = Vector2i(600, 580)
 minimize_disabled = true
 maximize_disabled = true
 fullscreen_shortcut_enabled = true
+script = ExtResource("3_about")
 
 [node name="Panel" type="Panel" parent="." unique_id=1420481827]
 anchors_preset = 15
@@ -27,26 +40,129 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 20
+theme_override_constants/margin_left = 28
 theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 20
+theme_override_constants/margin_right = 28
 theme_override_constants/margin_bottom = 20
 script = ExtResource("1_oa2cj")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/SafeAreaContainer" unique_id=539922658]
+[node name="Content" type="VBoxContainer" parent="Panel/SafeAreaContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Tabs" type="TabContainer" parent="Panel/SafeAreaContainer/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="About" type="VBoxContainer" parent="Panel/SafeAreaContainer/Content/Tabs" unique_id=539922658]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="IconCenter" type="CenterContainer" parent="Panel/SafeAreaContainer/Content/Tabs/About"]
 layout_mode = 2
 
-[node name="CenterContainer" type="CenterContainer" parent="Panel/SafeAreaContainer/VBoxContainer" unique_id=749445311]
-layout_mode = 2
-
-[node name="TextureRect" type="TextureRect" parent="Panel/SafeAreaContainer/VBoxContainer/CenterContainer" unique_id=98820453]
-custom_minimum_size = Vector2(0, 200)
+[node name="TextureRect" type="TextureRect" parent="Panel/SafeAreaContainer/Content/Tabs/About/IconCenter" unique_id=98820453]
+custom_minimum_size = Vector2(112, 112)
 layout_mode = 2
 texture = ExtResource("2_oa2cj")
 expand_mode = 2
 stretch_mode = 4
 
-[node name="RichTextLabel" type="RichTextLabel" parent="Panel/SafeAreaContainer/VBoxContainer" unique_id=903935463]
+[node name="TitleLabel" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/About"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9411765, 0.95686275, 0.98039216, 1)
+theme_override_font_sizes/font_size = 34
+text = "TagWorks"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/About"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3254902, 0.7490196, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "Visual OPC UA workspace"
+horizontal_alignment = 1
+
+[node name="DescriptionLabel" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/About"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.70980394, 0.7490196, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "Build interactive dashboards and monitor live industrial data."
+autowrap_mode = 3
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Separator" type="HSeparator" parent="Panel/SafeAreaContainer/Content/Tabs/About"]
+layout_mode = 2
+
+[node name="VersionCenter" type="CenterContainer" parent="Panel/SafeAreaContainer/Content/Tabs/About"]
+layout_mode = 2
+
+[node name="VersionPanel" type="PanelContainer" parent="Panel/SafeAreaContainer/Content/Tabs/About/VersionCenter"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_version")
+
+[node name="VersionMargin" type="MarginContainer" parent="Panel/SafeAreaContainer/Content/Tabs/About/VersionCenter/VersionPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 5
+
+[node name="VersionLabel" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/About/VersionCenter/VersionPanel/VersionMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.70980394, 0.8352941, 0.9490196, 1)
+theme_override_font_sizes/font_size = 13
+text = "Version"
+horizontal_alignment = 1
+
+[node name="Licenses" type="VBoxContainer" parent="Panel/SafeAreaContainer/Content/Tabs"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Search" type="LineEdit" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Search components..."
+clear_button_enabled = true
+
+[node name="Components" type="ItemList" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+allow_reselect = true
+text_overrun_behavior = 3
+
+[node name="NoticeTitle" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses"]
+unique_name_in_owner = true
+layout_mode = 2
+text_overrun_behavior = 3
+
+[node name="NoticeText" type="RichTextLabel" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_vertical = 3
-text = "TagWorks v0.1.2-alpha"
+selection_enabled = true
+
+[node name="Actions" type="HBoxContainer" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses"]
+layout_mode = 2
+
+[node name="CopyStatus" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+
+[node name="CopyNotice" type="Button" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Copy notice"
+
+[node name="CloseButton" type="Button" parent="Panel/SafeAreaContainer/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Close"

@@ -3,6 +3,7 @@ extends Node
 enum FileAction { NEW, OPEN, TRANSFER, SAVE, SAVE_AS, CLOSE, EXIT }
 enum EditAction { SETTINGS, EXTENSIONS, EDIT_MODE }
 enum ServerAction { SETTINGS, CONNECT_ALL, DISCONNECT_ALL }
+enum HelpAction { ABOUT }
 
 # Data-driven menu structure both variants read from when building their UI.
 # Format: [ { label, id, separator_after } ]
@@ -25,6 +26,10 @@ const EDIT_ITEMS: Array = [
 
 const SERVER_ITEMS: Array = [
 	{"label": "Connection Settings", "id": ServerAction.SETTINGS},
+]
+
+const HELP_ITEMS: Array = [
+	{"label": "About TagWorks", "id": HelpAction.ABOUT},
 ]
 
 ## Number of static items in the menu that precede any dynamic items
@@ -67,6 +72,11 @@ func handle_server_action(id: int) -> void:
 			IntentBus.connect_all_servers.emit()
 		ServerAction.DISCONNECT_ALL:
 			IntentBus.disconnect_all_servers.emit()
+
+func handle_help_action(id: int) -> void:
+	match id:
+		HelpAction.ABOUT:
+			WindowManager.open_window("about")
 
 ## Updates the edit menu's toggle item text based on the current application edit mode state.
 ## [param edit_menu] The PopupMenu instance containing the edit action item.

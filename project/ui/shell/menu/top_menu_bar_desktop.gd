@@ -20,3 +20,11 @@ func _ready() -> void:
 	_file_menu.id_pressed.connect(MenuActions.handle_file_action)
 	_edit_menu.id_pressed.connect(MenuActions.handle_edit_action)
 	_server_menu.id_pressed.connect(MenuActions.handle_server_action)
+
+	if OS.get_name() != "macOS":
+		var help_menu: PopupMenu = PopupMenu.new()
+		help_menu.name = "HelpPopup"
+		help_menu.title = "Help"
+		menu_bar.add_child(help_menu)
+		MenuActions.populate_popup(help_menu, MenuActions.HELP_ITEMS)
+		help_menu.id_pressed.connect(MenuActions.handle_help_action)

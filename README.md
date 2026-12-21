@@ -18,3 +18,9 @@ TagWorks enables engineers to rapidly build interactive canvases using live OPC 
 - **Reusable Widget Layouts** — Save and standardize custom layouts to accelerate future deployments.
 - **Mobile-Ready Monitoring** — Access and monitor equipment workflows seamlessly across desktop and mobile devices.
 - **Lightweight Workflow** — Prototype and test process data without heavy SCADA/HMI overhead.
+
+## Open-source notices
+
+The About window's Licenses tab contains Godot's component notices and the
+bundled OPC UA extension's license and third-party notices. The extension notice
+also describes the source-availability requirements for open62541.
