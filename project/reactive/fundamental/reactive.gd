@@ -1,4 +1,3 @@
-# reactive/reactive.gd
 class_name Reactive
 extends Resource
 

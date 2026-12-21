@@ -2,7 +2,6 @@ class_name ReactiveArray
 extends Reactive
 
 # ── Value ─────────────────────────────────────────────────────────────────────
-
 var value: Array:
 	set(v):
 		value = v
@@ -10,7 +9,6 @@ var value: Array:
 		reactive_changed.emit(self)
 
 # ── Init ──────────────────────────────────────────────────────────────────────
-
 func _init(
 	initial_value:  Array    = [],
 	initial_owner:  Reactive = null,
@@ -20,15 +18,12 @@ func _init(
 	value = initial_value
 
 # ── Describe ──────────────────────────────────────────────────────────────────
-
 func _describe_value() -> String:
 	return "<Array size=%d>" % value.size()
 
 # ── Read ──────────────────────────────────────────────────────────────────────
-
 func get_at(i: int) -> Variant:
 	return value[i]
-
 
 func values() -> Array:
 	return value
