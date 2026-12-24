@@ -38,30 +38,68 @@ func _describe_value() -> String:
 func execute(context: Dictionary = {}) -> void:
 	match action_type.value:
 		ActionType.WRITE_TAG:
-			_write_tag(value.resolved.value)
+			_write_tag(_resolve_payload(context))
+		ActionType.STAGE_TAG:
+			_stage_tag(_resolve_payload(context))
+		ActionType.COMMIT_DRAFTS:
+			_commit_drafts()
+		ActionType.CLEAR_DRAFTS:
+			_clear_drafts()
 		ActionType.RUN_SCRIPT:
 			_run_script(context)
 		ActionType.NAVIGATE_SCENE:
 			AppState.request_scene_change(scene_path.value)
+		ActionType.EMIT_APP_EVENT:
+			if not event_name.value.is_empty():
+				AppState.emit_app_event(event_name.value, context)
 
-func _write_tag(v: Variant) -> void:
+# Resolves the value to write/stage:
+# Uses `value.resolved.value` if configured, or falls back to `context["widget_value"]`
+# when triggered by input widgets (e.g., LineEdit, SpinBox, Slider).
+func _resolve_payload(context: Dictionary) -> Variant:
+	if value.source_type.value == ReactiveDynamicField.SourceType.CONSTANT and value.constant_value.value == null and context.has("widget_value"):
+		return context["widget_value"]
+	return value.resolved.value
+
+func _validate_target(action_label: String) -> ReactiveOpcUaServer:
 	if target_node.server_id.value.is_empty() or target_node.node_id.value.is_empty():
-		push_warning("ReactiveActionBinding: WRITE_TAG has no server/node configured — skipping.")
-		return
+		push_warning("ReactiveActionBinding: %s has no server/node configured — skipping." % action_label)
+		return null
 	var server: ReactiveOpcUaServer = AppState.current_project.opc_ua_servers.get_entry(target_node.server_id.value)
 	if server == null:
-		push_warning("ReactiveActionBinding: server '%s' not found — skipping write." % target_node.server_id.value)
+		push_warning("ReactiveActionBinding: server '%s' not found — skipping %s." % [target_node.server_id.value, action_label])
+		return null
+	return server
+
+func _write_tag(v: Variant) -> void:
+	var server: ReactiveOpcUaServer = _validate_target("WRITE_TAG")
+	if server == null:
 		return
 	# Direct write — bypasses subscriptions/groups entirely.
 	OpcUaManager.get_connection(server.id.value).write_tag(OpcUaNodeId.parse(target_node.node_id.value), v)
 
+func _stage_tag(v: Variant) -> void:
+	var server: ReactiveOpcUaServer = _validate_target("STAGE_TAG")
+	if server == null:
+		return
+	AppState.draft_store.stage(server.id.value, target_node.node_id.value, v)
+
+func _commit_drafts() -> void:
+	AppState.draft_store.commit()
+
+func _clear_drafts() -> void:
+	AppState.draft_store.clear()
+
 func _run_script(context: Dictionary) -> void:
+	var script_ctx: Dictionary = context.duplicate()
+	script_ctx["drafts"] = AppState.draft_store
+
 	var script: GDScript = GDScript.new()
 	script.source_code = "extends RefCounted\nfunc execute(ctx: Dictionary) -> void:\n%s" % _indent(script_source.value)
 	if script.reload() == OK:
 		var instance: RefCounted = RefCounted.new()
 		instance.set_script(script)
-		instance.execute(context)
+		instance.execute(script_ctx)
 
 func _indent(code: String) -> String:
 	var out: Array = []

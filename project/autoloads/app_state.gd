@@ -34,13 +34,14 @@ var runtime_only    : ReactiveBool
 
 ## Whether the application is currently in edit mode.
 var edit_mode       : ReactiveBool
-
 var loaded_widget_extensions: ReactiveDictionary
 
 # ── Operation State ───────────────────────────────────────────────────────────
 
 ## Set when a project operation fails. Carries a human-readable message.
 var last_error      : ReactiveString
+
+var draft_store: OpcUaDraftStore = OpcUaDraftStore.new()
 
 # ── Lifecycle ─────────────────────────────────────────────────────────────────
 
