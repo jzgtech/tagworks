@@ -251,9 +251,9 @@ jobs:
       - name: Build macOS Universal Release Binary
         working-directory: ./godot-source
         run: |
-          scons platform=macos arch=x86_64 target=template_release vulkan=yes -j$(sysctl -n hw.ncpu) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
-          scons platform=macos arch=arm64 target=template_release vulkan=yes -j$(sysctl -n hw.ncpu) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
-          lipo -create bin/godot.macos.template_release.x86_64 bin/godot.macos.template_release.arm64 -output bin/godot.macos.template_release.universal
+          VULKAN_PATH=$(find "$HOME/VulkanSDK" -maxdepth 1 -mindepth 1 -type d | head -n 1)
+          scons platform=macos arch=x86_64 target=template_release vulkan=yes metal=no vulkan_sdk_path="$VULKAN_PATH" accesskit=no angle=no -j$(sysctl -n hw.ncpu) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
+          scons platform=macos arch=arm64 target=template_release vulkan=yes vulkan_sdk_path="$VULKAN_PATH" accesskit=no angle=no generate_bundle=yes -j$(sysctl -n hw.ncpu) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
 
       - name: Package macOS Universal Template ZIP
         working-directory: ./godot-source
