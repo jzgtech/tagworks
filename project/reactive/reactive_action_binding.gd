@@ -1,7 +1,16 @@
 class_name ReactiveActionBinding
 extends Reactive
 
-enum ActionType { NONE, WRITE_TAG, RUN_SCRIPT, NAVIGATE_SCENE, EMIT_APP_EVENT }
+enum ActionType { 
+	NONE, 
+	WRITE_TAG, 
+	STAGE_TAG,      # Stores (server_id, node_id, value) in OpcUaDraftStore
+	COMMIT_DRAFTS,  # Batch-writes staged tags and clears the store
+	CLEAR_DRAFTS,   # Discards staged tags
+	RUN_SCRIPT, 
+	NAVIGATE_SCENE, 
+	EMIT_APP_EVENT 
+}
 
 var action_type   : ReactiveInt
 var target_node   : ReactiveOpcUaWriteTarget

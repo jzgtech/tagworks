@@ -2,6 +2,7 @@ extends Button
 
 var data: ReactiveWidget = null
 var _label_field: ReactiveDynamicField = null
+var _on_click: ReactiveActionBinding = null
 
 func bind(reactive_widget: ReactiveWidget) -> void:
 	data = reactive_widget
@@ -9,6 +10,7 @@ func bind(reactive_widget: ReactiveWidget) -> void:
 	_label_field = data.properties.value["label"]
 	_label_field.resolved.connect_self_changed(_on_label_resolved)
 	text = str(_label_field.resolved.value)
+	_on_click = data.properties.value["on_click"]
 
 	if not pressed.is_connected(_on_button_pressed):
 		pressed.connect(_on_button_pressed)
