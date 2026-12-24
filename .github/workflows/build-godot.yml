@@ -220,6 +220,7 @@ jobs:
           path: |
             ./godot-source/bin/android_release.apk
             ./godot-source/bin/godot-lib.template_release.aar
+            ./godot-source/bin/android_source.zip
           retention-days: 90
 
   # ── 4. macOS (Universal Release Template) ───────────────────────────────────

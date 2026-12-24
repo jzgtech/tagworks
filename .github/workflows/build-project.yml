@@ -137,7 +137,10 @@ jobs:
             "windows_arm64"   { Copy-Item "./godot-template/godot.windows.template_release.arm64.exe"  "$templateDir/windows_release_arm64.exe" -Force }
             "linux_x86_64"    { Copy-Item "./godot-template/godot.linuxbsd.template_release.x86_64"    "$templateDir/linux_release.x86_64" -Force }
             "macos_universal" { Copy-Item "./godot-template/macos.zip"                                 "$templateDir/macos.zip" -Force }
-            "android"         { Copy-Item "./godot-template/android_release.apk"                       "$templateDir/android_release.apk" -Force }
+            "android" {
+              Copy-Item "./godot-template/android_release.apk" "$templateDir/android_release.apk" -Force
+              Copy-Item "./godot-template/android_source.zip"  "$templateDir/android_source.zip" -Force
+            }
             "ios"             { Copy-Item "./godot-template/ios.zip"                                   "$templateDir/ios.zip" -Force }
           }
 
@@ -184,6 +187,24 @@ jobs:
           "GODOT_ANDROID_KEYSTORE_RELEASE_USER=${{ secrets.ANDROID_KEYSTORE_ALIAS }}" | Out-File -FilePath $env:GITHUB_ENV -Append
           "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" | Out-File -FilePath $env:GITHUB_ENV -Append
 
+      # ── Set up Java & Android Build Template ─────────────────────────────────
+      - name: Set up Java 17 (Android Gradle Build)
+        if: matrix.preset == 'android'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Android Build Template into Project
+        if: matrix.preset == 'android'
+        shell: pwsh
+        run: |
+          $androidBuildDir = "${{ github.workspace }}/project/android/build"
+          New-Item -ItemType Directory -Force -Path $androidBuildDir | Out-Null
+          Expand-Archive -Path "./godot-template/android_source.zip" -DestinationPath $androidBuildDir -Force
+          Set-Content -Path "$androidBuildDir/.gdignore" -Value ""
+
+      # ── Import Project Assets ────────────────────────────────────────────────
       - name: Import Project Assets
         shell: pwsh
         run: |
