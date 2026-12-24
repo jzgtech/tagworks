@@ -192,7 +192,6 @@ jobs:
             --path "${{ github.workspace }}/project" `
             --import
 
-      # ── Export Project ───────────────────────────────────────────────────────
       - name: Export Project (${{ matrix.preset }})
         shell: pwsh
         run: |
@@ -204,7 +203,18 @@ jobs:
             --path "${{ github.workspace }}/project" `
             --export-release "${{ matrix.preset }}" `
             "$outDir/$env:OUTPUT_FILENAME" 2>&1 | Tee-Object -FilePath "${{ github.workspace }}/godot_log.txt"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "--- GDExtension Debug Logs ---"
+            Select-String -Path "${{ github.workspace }}/godot_log.txt" -Pattern "gdextension|opcua|shared" -CaseSensitive:$false
+            
+            if ("${{ matrix.preset }}" -eq "android" -and (Test-Path "$outDir/$env:OUTPUT_FILENAME")) {
+              Write-Host "--- APK Contents ---"
+              tar -tf "$outDir/$env:OUTPUT_FILENAME" | Select-String "libgodot_opcua"
+            }
+            exit $LASTEXITCODE
+          }
+
 
       - name: Upload Godot Log
         if: always()
