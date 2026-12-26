@@ -227,7 +227,7 @@ jobs:
   build-macos:
     runs-on: macos-latest
     steps:
-      - name: Install SCons & Vulkan SDK (MoltenVK)
+      - name: Install SCons
         run: |
           brew install scons
 
@@ -242,26 +242,11 @@ jobs:
         if: steps.cache-source.outputs.cache-hit != 'true'
         run: git clone --depth 1 --branch ${{ env.GODOT_VERSION }} ${{ env.GODOT_REPO }} ./godot-source
 
-      - name: Install MoltenVK for macOS
-        working-directory: ./godot-source
-        run: |
-          chmod +x misc/scripts/install_vulkan_sdk_macos.sh
-          ./misc/scripts/install_vulkan_sdk_macos.sh
-
       - name: Build macOS Universal Release Binary
         working-directory: ./godot-source
         run: |
           scons platform=macos arch=x86_64 target=template_release vulkan=no metal=no accesskit=no angle=no -j$(sysctl -n hw.ncpu) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
           scons platform=macos arch=arm64 target=template_release vulkan=no metal=no accesskit=no angle=no generate_bundle=yes -j$(sysctl -n hw.ncpu) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
-
-      - name: Package macOS Universal Template ZIP
-        working-directory: ./godot-source
-        run: |
-          cp -r misc/dist/macos_template.app ./macos_template.app
-          mkdir -p macos_template.app/Contents/MacOS
-          cp bin/godot.macos.template_release.universal macos_template.app/Contents/MacOS/godot_macos_release.universal
-          chmod +x macos_template.app/Contents/MacOS/godot_macos_release.universal
-          zip -q -9 -r bin/macos.zip macos_template.app
 
       - name: Upload macOS Universal Template
         uses: actions/upload-artifact@v4
