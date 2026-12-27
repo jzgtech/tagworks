@@ -181,15 +181,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Android Build Template into Project
-        if: matrix.preset == 'android'
-        shell: pwsh
-        run: |
-          $androidBuildDir = "${{ github.workspace }}/project/android/build"
-          New-Item -ItemType Directory -Force -Path $androidBuildDir | Out-Null
-          Expand-Archive -Path "./godot-template/android_source.zip" -DestinationPath $androidBuildDir -Force
-          Set-Content -Path "$androidBuildDir/.gdignore" -Value ""
-
       # ── Import Project Assets ────────────────────────────────────────────────
       - name: Import Project Assets
         shell: pwsh
