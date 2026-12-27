@@ -136,7 +136,7 @@ jobs:
             "windows_x86_64"  { Copy-Item "./godot-template/godot.windows.template_release.x86_64.exe" "$templateDir/windows_release_x86_64.exe" -Force }
             "windows_arm64"   { Copy-Item "./godot-template/godot.windows.template_release.arm64.exe"  "$templateDir/windows_release_arm64.exe" -Force }
             "linux_x86_64"    { Copy-Item "./godot-template/godot.linuxbsd.template_release.x86_64"    "$templateDir/linux_release.x86_64" -Force }
-            "macos_universal" { Copy-Item "./godot-template/macos.zip"                                 "$templateDir/macos.zip" -Force }
+            "macos_universal" { Copy-Item "./godot-template/godot_macos.zip"                           "$templateDir/godot_macos.zip" -Force }
             "android" {
               Copy-Item "./godot-template/android_release.apk" "$templateDir/android_release.apk" -Force
               Copy-Item "./godot-template/android_source.zip"  "$templateDir/android_source.zip" -Force
@@ -235,7 +235,6 @@ jobs:
             }
             exit $LASTEXITCODE
           }
-
 
       - name: Upload Godot Log
         if: always()
