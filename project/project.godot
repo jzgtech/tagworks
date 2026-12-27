@@ -71,10 +71,6 @@ window/per_pixel_transparency/allowed=true
 window/handheld/orientation=6
 window/ios/hide_status_bar=false
 
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/theme_switcher/plugin.cfg")
-
 [file_customization]
 
 folder_colors={
@@ -92,7 +88,7 @@ folder_colors={
 
 [gui]
 
-theme/custom="res://resources/dark_theme.tres"
+theme/custom="res://resources/light_theme.tres"
 
 [input]
 
