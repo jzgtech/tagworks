@@ -269,7 +269,7 @@ jobs:
       - name: Upload macOS Template
         uses: actions/upload-artifact@v4
         with:
-          name: godot-template-macos-${{ env.GODOT_VERSION }}
+          name: godot-template-macos_universal-${{ env.GODOT_VERSION }}
           path: ./godot-source/bin/macos.zip
           retention-days: 90
 

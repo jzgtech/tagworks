@@ -61,6 +61,16 @@ jobs:
             ext_platform: "macos_universal"
             arch_label: "macos_universal"
             ext: ".zip"
+          - preset: "macos_arm64"
+            template_platform: "macos_universal"
+            ext_platform: "macos_arm64"
+            arch_label: "macos_arm64"
+            ext: ".zip"
+          - preset: "macos_x86_64"
+            template_platform: "macos_universal"
+            ext_platform: "macos_x86_64"
+            arch_label: "macos_x86_64"
+            ext: ".zip"
           - preset: "android"
             template_platform: "android"
             ext_platform: "android"
@@ -135,7 +145,9 @@ jobs:
             "windows_x86_64"  { Copy-Item "./godot-template/godot.windows.template_release.x86_64.exe" "$templateDir/windows_release_x86_64.exe" -Force }
             "windows_arm64"   { Copy-Item "./godot-template/godot.windows.template_release.arm64.exe"  "$templateDir/windows_release_arm64.exe" -Force }
             "linux_x86_64"    { Copy-Item "./godot-template/godot.linuxbsd.template_release.x86_64"    "$templateDir/linux_release.x86_64" -Force }
-            "macos_universal" { Copy-Item "./godot-template/godot_macos.zip"                           "$templateDir/godot_macos.zip" -Force }
+            { $_ -in "macos_universal", "macos_arm64", "macos_x86_64" } {
+              Copy-Item "./godot-template/macos.zip" "$templateDir/macos.zip" -Force
+            }
             "android" {
               Copy-Item "./godot-template/android_release.apk" "$templateDir/android_release.apk" -Force
               Copy-Item "./godot-template/android_source.zip"  "$templateDir/android_source.zip" -Force
