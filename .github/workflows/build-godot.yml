@@ -244,44 +244,40 @@ jobs:
         if: steps.cache-source.outputs.cache-hit != 'true'
         run: git clone --depth 1 --branch ${{ env.GODOT_VERSION }} ${{ env.GODOT_REPO }} ./godot-source
 
-      - name: Build macOS Release Templates (x86_64, arm64, Universal)
+      - name: Build Combined macOS Release Template (x86_64, arm64, Universal)
         working-directory: ./godot-source
         run: |
-          # 1. Build, strip, and bundle x86_64 only
+          # 1. Build and bundle x86_64
           scons platform=macos arch=x86_64 target=template_release vulkan=no metal=no accesskit=no angle=no generate_bundle=yes -j$(sysctl -n hw.ncpu) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
-          mv bin/godot_macos.zip bin/godot_macos_x86_64.zip
+          unzip -q bin/godot_macos.zip -d bin/bundle_x86_64
+          rm bin/godot_macos.zip
           
-          # Move x86_64 binary aside so the next generate_bundle only sees arm64
+          # Move x86_64 binary aside so the next bundle only builds arm64
           mv bin/godot.macos.template_release.x86_64 bin/godot.macos.template_release.x86_64.bak
 
-          # 2. Build and bundle arm64 only
+          # 2. Build and bundle arm64
           scons platform=macos arch=arm64 target=template_release vulkan=no metal=no accesskit=no angle=no generate_bundle=yes -j$(sysctl -n hw.ncpu) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
-          mv bin/godot_macos.zip bin/godot_macos_arm64.zip
+          unzip -q bin/godot_macos.zip -d bin/bundle_arm64
+          rm bin/godot_macos.zip
 
-          # 3. Restore x86_64 binary and generate the combined universal bundle
+          # 3. Restore x86_64 and build the universal bundle
           mv bin/godot.macos.template_release.x86_64.bak bin/godot.macos.template_release.x86_64
           scons platform=macos arch=arm64 target=template_release vulkan=no metal=no accesskit=no angle=no generate_bundle=yes -j$(sysctl -n hw.ncpu) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
-          mv bin/godot_macos.zip bin/godot_macos_universal.zip
+          unzip -q bin/godot_macos.zip -d bin/bundle_universal
+          rm bin/godot_macos.zip
 
-      - name: Upload macOS x86_64 Template
+          # 4. Copy the single-arch binaries into the universal .app bundle and zip as macos.zip
+          cp bin/bundle_x86_64/macos_template.app/Contents/MacOS/godot_macos_release.x86_64 bin/bundle_universal/macos_template.app/Contents/MacOS/
+          cp bin/bundle_arm64/macos_template.app/Contents/MacOS/godot_macos_release.arm64 bin/bundle_universal/macos_template.app/Contents/MacOS/
+          chmod +x bin/bundle_universal/macos_template.app/Contents/MacOS/*
+          
+          cd bin/bundle_universal && zip -ry ../macos.zip macos_template.app
+
+      - name: Upload macOS Template
         uses: actions/upload-artifact@v4
         with:
-          name: godot-template-macos_x86_64-${{ env.GODOT_VERSION }}
-          path: ./godot-source/bin/godot_macos_x86_64.zip
-          retention-days: 90
-
-      - name: Upload macOS arm64 Template
-        uses: actions/upload-artifact@v4
-        with:
-          name: godot-template-macos_arm64-${{ env.GODOT_VERSION }}
-          path: ./godot-source/bin/godot_macos_arm64.zip
-          retention-days: 90
-
-      - name: Upload macOS Universal Template
-        uses: actions/upload-artifact@v4
-        with:
-          name: godot-template-macos_universal-${{ env.GODOT_VERSION }}
-          path: ./godot-source/bin/godot_macos_universal.zip
+          name: godot-template-macos-${{ env.GODOT_VERSION }}
+          path: ./godot-source/bin/macos.zip
           retention-days: 90
 
   # ── 5. iOS / Xcode (Release Template) ───────────────────────────────────────
