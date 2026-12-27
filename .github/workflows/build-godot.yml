@@ -226,7 +226,7 @@ jobs:
           retention-days: 90
 
   # ── 4. macOS (Universal Release Template) ───────────────────────────────────
-    build-macos:
+  build-macos:
     runs-on: macos-latest
     steps:
       - name: Install SCons
