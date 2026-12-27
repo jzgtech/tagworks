@@ -7,7 +7,6 @@ on:
   workflow_run:
     workflows:
       - "Build Godot"
-      - "Build GDExtension (Release)"
     types:
       - completed
   workflow_dispatch:
@@ -145,31 +144,6 @@ jobs:
           }
 
           Set-Content -Path "$templateDir/version.txt" -Value "${{ env.GODOT_TEMPLATE_DIR }}" -NoNewline
-
-      # ── Download GDExtension binaries ────────────────────────────────────────
-      - name: Download GDExtension Artifacts (${{ matrix.ext_platform }})
-        uses: dawidd6/action-download-artifact@v7
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          workflow: build-extension.yml
-          workflow_conclusion: success
-          name: godot-opcua-extension-${{ matrix.ext_platform }}
-          name_is_regexp: true
-          path: ./ext-download/
-          if_no_artifact_found: fail
-
-      - name: Merge GDExtension Files into project/bin
-        shell: pwsh
-        run: |
-          $dest = "${{ github.workspace }}/project/bin"
-          New-Item -ItemType Directory -Force -Path $dest | Out-Null
-
-          Get-ChildItem ./ext-download -Directory | ForEach-Object {
-            Copy-Item "$($_.FullName)/*" $dest -Recurse -Force
-          }
-          Get-ChildItem ./ext-download -File | ForEach-Object {
-            Copy-Item $_.FullName $dest -Force
-          }
 
       # ── Decode Android Release Keystore ──────────────────────────────────────
       - name: Decode Android Release Keystore
