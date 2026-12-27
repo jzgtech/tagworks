@@ -160,7 +160,9 @@ jobs:
 
       - name: Build Linux x86_64 Release Template
         working-directory: ./godot-source
-        run: scons platform=linuxbsd arch=x86_64 target=template_release vulkan=no -j$(nproc) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
+        run: |
+          scons platform=linuxbsd arch=x86_64 target=template_release vulkan=no -j$(nproc) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
+          strip bin/godot.linuxbsd.template_release.x86_64
 
       - name: Upload Linux x86_64 Template
         uses: actions/upload-artifact@v4
@@ -224,7 +226,7 @@ jobs:
           retention-days: 90
 
   # ── 4. macOS (Universal Release Template) ───────────────────────────────────
-  build-macos:
+    build-macos:
     runs-on: macos-latest
     steps:
       - name: Install SCons
@@ -247,6 +249,12 @@ jobs:
         run: |
           scons platform=macos arch=x86_64 target=template_release vulkan=no metal=no accesskit=no angle=no -j$(sysctl -n hw.ncpu) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
           scons platform=macos arch=arm64 target=template_release vulkan=no metal=no accesskit=no angle=no generate_bundle=yes -j$(sysctl -n hw.ncpu) ${{ env.SCONS_FLAGS_COMMON }} ${{ env.SCONS_FLAGS_TEMPLATE }}
+          
+          lipo -create bin/godot.macos.template_release.x86_64 bin/godot.macos.template_release.arm64 -output bin/macos_template.app/Contents/MacOS/godot_macos_release.universal
+          strip bin/macos_template.app/Contents/MacOS/godot_macos_release.universal
+          chmod +x bin/macos_template.app/Contents/MacOS/godot_macos_release.universal
+          
+          cd bin && zip -ry macos.zip macos_template.app
 
       - name: Upload macOS Universal Template
         uses: actions/upload-artifact@v4
@@ -254,6 +262,7 @@ jobs:
           name: godot-template-macos_universal-${{ env.GODOT_VERSION }}
           path: ./godot-source/bin/macos.zip
           retention-days: 90
+
 
   # ── 5. iOS / Xcode (Release Template) ───────────────────────────────────────
   build-ios:
