@@ -19,8 +19,17 @@ theme = ExtResource("1_l4mf0")
 theme_type_variation = &"PanelContainer_MainEditing"
 script = ExtResource("2_krsav")
 
+[node name="Background" type="Panel" parent="." unique_id=887176316]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Panel_Main"
+
 [node name="SafeAreaContainer" type="MarginContainer" parent="." unique_id=596542933]
 layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
 script = ExtResource("3_t7obh")
 
 [node name="TabContainer" type="TabContainer" parent="SafeAreaContainer" unique_id=147206828]
