@@ -16,11 +16,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_l4mf0")
-theme_type_variation = &"PanelContainer_MainEditing"
+theme_type_variation = &"PanelContainer_Main"
 script = ExtResource("2_krsav")
 
 [node name="Background" type="Panel" parent="." unique_id=887176316]
-unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Panel_Main"
 
