@@ -40,8 +40,12 @@ msgstr "Datei nicht gefunden"
 msgid "SPLASH_RUNTIME_ONLY"
 msgstr "Nur im Laufzeitmodus starten"
 
+msgid "SPLASH_RUNTIME_ONLY_SHORT"
+msgstr "Laufzeitmodus"
+
 msgid "SPLASH_CLOSE"
 msgstr "Schließen"
 
 msgid "SPLASH_VERSION"
 msgstr "Version {version}"
+

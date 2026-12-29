@@ -87,14 +87,18 @@ func _notification(what : int) -> void:
 		_open_project_button.text = tr("SPLASH_OPEN_PROJECT")
 		_transfer_project_button.text = tr("SPLASH_TRANSFER_PROJECT")
 		_recent_projects_label.text = tr("SPLASH_RECENT_PROJECTS")
-		_runtime_only_label.text = tr("SPLASH_RUNTIME_ONLY")
+		var is_mobile: bool = BreakpointManager.is_mobile()
+		var runtime_only_key: String = "SPLASH_RUNTIME_ONLY_SHORT" if is_mobile else "SPLASH_RUNTIME_ONLY"
+		_runtime_only_label.text = tr(runtime_only_key)
 
 		var version: String = ProjectSettings.get_setting("application/config/version", "")
-		if OS.is_debug_build():
-			version += " DEBUG"
-			_version_label.add_theme_color_override("font_color", Color.RED)
-
-		_version_label.text = tr("Version {version}").format({"version": version})
+		if is_mobile:
+			_version_label.text = version
+		else:
+			if OS.is_debug_build():
+				version += " DEBUG"
+				_version_label.add_theme_color_override("font_color", Color.RED)
+			_version_label.text = tr("SPLASH_VERSION").format({"version": version})
 
 
 		_refresh_recent_list()

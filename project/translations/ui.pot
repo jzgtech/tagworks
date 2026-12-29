@@ -54,3 +54,5 @@ msgstr ""
 #. Splash screen — footer, current application version (e.g. "Version {version}")
 msgid "SPLASH_VERSION"
 msgstr ""
+
+msgstr ""

@@ -40,8 +40,12 @@ msgstr "File not found"
 msgid "SPLASH_RUNTIME_ONLY"
 msgstr "Launch in runtime-only mode"
 
+msgid "SPLASH_RUNTIME_ONLY_SHORT"
+msgstr "Runtime only"
+
 msgid "SPLASH_CLOSE"
 msgstr "Close"
 
 msgid "SPLASH_VERSION"
 msgstr "Version {version}"
+

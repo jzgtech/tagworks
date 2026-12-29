@@ -46,10 +46,10 @@ texture = SubResource("GradientTexture2D_bb6cw")
 
 [node name="SafeAreaContainer" type="MarginContainer" parent="." unique_id=1294660120]
 layout_mode = 2
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 16
 script = ExtResource("4_ehxit")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="SafeAreaContainer" unique_id=1400881566]
@@ -71,19 +71,16 @@ alignment = 1
 [node name="NewProjectButton" type="Button" parent="SafeAreaContainer/VBoxContainer/HBoxContainer" unique_id=517283086]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
 text = "SPLASH_NEW_PROJECT"
 
 [node name="OpenProjectButton" type="Button" parent="SafeAreaContainer/VBoxContainer/HBoxContainer" unique_id=2003975001]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
 text = "SPLASH_OPEN_PROJECT"
 
 [node name="TransferProjectButton" type="Button" parent="SafeAreaContainer/VBoxContainer/HBoxContainer" unique_id=985018368]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
 text = "SPLASH_TRANSFER_PROJECT"
 
 [node name="RecentProjectsSection" type="VBoxContainer" parent="SafeAreaContainer/VBoxContainer" unique_id=1893655401]

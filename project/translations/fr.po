@@ -40,8 +40,12 @@ msgstr "Fichier introuvable"
 msgid "SPLASH_RUNTIME_ONLY"
 msgstr "Lancer en mode exécution uniquement"
 
+msgid "SPLASH_RUNTIME_ONLY_SHORT"
+msgstr "Mode exécution"
+
 msgid "SPLASH_CLOSE"
 msgstr "Fermer"
 
 msgid "SPLASH_VERSION"
 msgstr "Version {version}"
+
