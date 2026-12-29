@@ -32,7 +32,7 @@ layout_mode = 2
 
 [node name="Label" type="Label" parent="Width" unique_id=2144421259]
 layout_mode = 2
-text = "Height"
+text = "Width"
 
 [node name="Control" type="Control" parent="Width" unique_id=682607728]
 layout_mode = 2
@@ -48,7 +48,7 @@ layout_mode = 2
 
 [node name="Label" type="Label" parent="Height" unique_id=1875184315]
 layout_mode = 2
-text = "Width"
+text = "Height"
 
 [node name="Control" type="Control" parent="Height" unique_id=2076178911]
 layout_mode = 2

@@ -1,20 +1,26 @@
 extends MarginContainer
 
-const BASE_MARGIN_LEFT: int   = 16
-const BASE_MARGIN_TOP: int    = 16
-const BASE_MARGIN_RIGHT: int  = 16
-const BASE_MARGIN_BOTTOM: int = 16
+var _base_margin_left: int   = 0
+var _base_margin_top: int    = 0
+var _base_margin_right: int  = 0
+var _base_margin_bottom: int = 0
 
 func _ready() -> void:
+	# Cache the initial theme constants (including any Inspector overrides) once
+	_base_margin_left   = get_theme_constant("margin_left")
+	_base_margin_top    = get_theme_constant("margin_top")
+	_base_margin_right  = get_theme_constant("margin_right")
+	_base_margin_bottom = get_theme_constant("margin_bottom")
+
 	# Recalculate margins if the screen rotates or resizes
 	get_tree().root.size_changed.connect(_update_safe_area)
 	_update_safe_area()
 
 func _update_safe_area() -> void:
-	var margin_left: int   = BASE_MARGIN_LEFT
-	var margin_top: int    = BASE_MARGIN_TOP
-	var margin_right: int  = BASE_MARGIN_RIGHT
-	var margin_bottom: int = BASE_MARGIN_BOTTOM
+	var margin_left: int   = _base_margin_left
+	var margin_top: int    = _base_margin_top
+	var margin_right: int  = _base_margin_right
+	var margin_bottom: int = _base_margin_bottom
 
 	if BreakpointManager.is_mobile():
 		var safe_area: Rect2i = DisplayServer.get_display_safe_area()

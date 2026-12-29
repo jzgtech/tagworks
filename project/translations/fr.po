@@ -49,3 +49,14 @@ msgstr "Fermer"
 msgid "SPLASH_VERSION"
 msgstr "Version {version}"
 
+msgid "MOBILE_EDITING"
+msgstr "Édition"
+
+msgid "MOBILE_EDITING_DONE"
+msgstr "Terminé"
+
+msgid "MOBILE_SELECT_CANVAS"
+msgstr "Sélectionner un canevas ouvert"
+
+msgid "MOBILE_CLOSE_CANVAS"
+msgstr "Fermer le canevas"

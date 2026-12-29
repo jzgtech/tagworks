@@ -1,7 +1,10 @@
 class_name MenuBarMobile
 extends HBoxContainer
 
-@onready var _edit_mode_toggle: Button = %EditModeButton
+signal popup_closed
+
+@onready var _editing_indicator: PanelContainer = %EditingIndicator
+@onready var _edit_mode_button: Button = %EditModeButton
 @onready var _menu_button: MenuButton = %MenuButton
 
 var _file_menu: PopupMenu
@@ -12,6 +15,7 @@ var server_menu: PopupMenu:
 
 func _ready() -> void:
     var root_menu: PopupMenu = _menu_button.get_popup()
+    root_menu.popup_hide.connect(func() -> void: popup_closed.emit())
 
     _file_menu = _build_submenu(root_menu, "FileMenu")
     MenuActions.populate_popup(_file_menu, MenuActions.FILE_ITEMS)
@@ -37,22 +41,33 @@ func _ready() -> void:
 
     _menu_button.about_to_popup.connect(_position_root_menu)
 
-    _edit_mode_toggle.toggled.connect(
-        func(edit_mode: bool) -> void:
-            AppState.edit_mode.value = edit_mode
+    _edit_mode_button.pressed.connect(
+        func() -> void:
+            AppState.edit_mode.value = false
     )
 
     AppState.edit_mode.connect_self_changed(
-        func(edit_mode: ReactiveBool) -> void:
-            _edit_mode_toggle.set_pressed_no_signal(edit_mode.value)
+        func(_edit_mode: ReactiveBool) -> void:
+            _update_edit_mode()
     )
+    _update_edit_mode()
 
+func _update_edit_mode() -> void:
+    _editing_indicator.visible = AppState.edit_mode.value
+    _edit_mode_button.visible = AppState.edit_mode.value
+    MenuActions.rebuild_edit_menu(_edit_menu)
 
 func _build_submenu(parent: PopupMenu, node_name: String) -> PopupMenu:
     var submenu: PopupMenu = PopupMenu.new()
     submenu.name = node_name
     parent.add_child(submenu)
     return submenu
+
+func menu_button_rect() -> Rect2:
+    return _menu_button.get_global_rect()
+
+func is_popup_open() -> bool:
+    return _menu_button.get_popup().visible
 
 func _position_root_menu() -> void:
     var popup: PopupMenu = _menu_button.get_popup()

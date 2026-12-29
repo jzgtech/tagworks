@@ -55,4 +55,18 @@ msgstr ""
 msgid "SPLASH_VERSION"
 msgstr ""
 
+#. Mobile toolbar — indicates that editing is enabled
+msgid "MOBILE_EDITING"
+msgstr ""
+
+#. Mobile toolbar — exits edit mode
+msgid "MOBILE_EDITING_DONE"
+msgstr ""
+
+#. Mobile toolbar — selects an open canvas
+msgid "MOBILE_SELECT_CANVAS"
+msgstr ""
+
+#. Mobile toolbar — closes the active canvas
+msgid "MOBILE_CLOSE_CANVAS"
 msgstr ""

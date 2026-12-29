@@ -49,3 +49,14 @@ msgstr "Close"
 msgid "SPLASH_VERSION"
 msgstr "Version {version}"
 
+msgid "MOBILE_EDITING"
+msgstr "Editing"
+
+msgid "MOBILE_EDITING_DONE"
+msgstr "Done"
+
+msgid "MOBILE_SELECT_CANVAS"
+msgstr "Select open canvas"
+
+msgid "MOBILE_CLOSE_CANVAS"
+msgstr "Close canvas"

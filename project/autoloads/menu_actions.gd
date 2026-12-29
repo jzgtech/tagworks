@@ -184,7 +184,7 @@ func populate_popup(popup: PopupMenu, items: Array) -> void:
 			var idx: int = popup.item_count
 			popup.add_item(item["label"], item["id"])
 			
-			if item.has("action"):
+			if item.has("action") and not BreakpointManager.is_mobile():
 				var sc: Shortcut = _create_action_shortcut(item["action"])
 				if sc != null:
 					popup.set_item_shortcut(idx, sc, true)

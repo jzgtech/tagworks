@@ -21,18 +21,68 @@ script = ExtResource("2_krsav")
 
 [node name="Background" type="Panel" parent="." unique_id=887176316]
 layout_mode = 2
-theme_type_variation = &"Panel_Main"
 
 [node name="SafeAreaContainer" type="MarginContainer" parent="." unique_id=596542933]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
 script = ExtResource("3_t7obh")
 
-[node name="TabContainer" type="TabContainer" parent="SafeAreaContainer" unique_id=147206828]
+[node name="VBoxContainer" type="VBoxContainer" parent="SafeAreaContainer" unique_id=1253618245]
 layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="ToolBar" type="MarginContainer" parent="SafeAreaContainer/VBoxContainer" unique_id=1509002079]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/margin_left = 8
+
+[node name="ToolBar" type="HBoxContainer" parent="SafeAreaContainer/VBoxContainer/ToolBar" unique_id=919907414]
+layout_mode = 2
+
+[node name="ProjectLabel" type="Label" parent="SafeAreaContainer/VBoxContainer/ToolBar/ToolBar" unique_id=756735714]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+
+[node name="CanvasTabSlot" type="HBoxContainer" parent="SafeAreaContainer/VBoxContainer/ToolBar/ToolBar" unique_id=781208176]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CanvasSelector" type="OptionButton" parent="SafeAreaContainer/VBoxContainer/ToolBar/ToolBar/CanvasTabSlot" unique_id=1034403359]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "MOBILE_SELECT_CANVAS"
+clip_text = true
+fit_to_longest_item = false
+
+[node name="CloseCanvasButton" type="Button" parent="SafeAreaContainer/VBoxContainer/ToolBar/ToolBar/CanvasTabSlot" unique_id=542313595]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+tooltip_text = "MOBILE_CLOSE_CANVAS"
+text = "✕"
+
+[node name="Control" type="Control" parent="SafeAreaContainer/VBoxContainer/ToolBar/ToolBar" unique_id=982313941]
+layout_mode = 2
+
+[node name="MenuBar" parent="SafeAreaContainer/VBoxContainer/ToolBar/ToolBar" unique_id=354118321 instance=ExtResource("8_l4mf0")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 8
+
+[node name="TabContainer" type="TabContainer" parent="SafeAreaContainer/VBoxContainer" unique_id=147206828]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"TabContainer_Main"
 tab_alignment = 1
 current_tab = 0
 tabs_position = 1
@@ -40,7 +90,7 @@ tab_0/title = "Project"
 tab_1/title = "Editor"
 tab_2/title = "Inspector"
 
-[node name="PageContainer" type="VSplitContainer" parent="SafeAreaContainer/TabContainer" unique_id=1090117370]
+[node name="PageContainer" type="VSplitContainer" parent="SafeAreaContainer/VBoxContainer/TabContainer" unique_id=1090117370]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_stretch_ratio = 0.4
@@ -48,16 +98,16 @@ drag_nested_intersections = true
 metadata/_tab_index = 0
 metadata/_tab_name = "Project"
 
-[node name="PagesPanel" parent="SafeAreaContainer/TabContainer/PageContainer" unique_id=1118176807 instance=ExtResource("4_51j5i")]
+[node name="PagesPanel" parent="SafeAreaContainer/VBoxContainer/TabContainer/PageContainer" unique_id=1118176807 instance=ExtResource("4_51j5i")]
 layout_mode = 2
 
-[node name="CanvasContainer" parent="SafeAreaContainer/TabContainer" unique_id=383450145 instance=ExtResource("5_l4mf0")]
+[node name="CanvasContainer" parent="SafeAreaContainer/VBoxContainer/TabContainer" unique_id=383450145 instance=ExtResource("5_l4mf0")]
 visible = false
 layout_mode = 2
 metadata/_tab_index = 1
 metadata/_tab_name = "Editor"
 
-[node name="InspectorContainer" type="VSplitContainer" parent="SafeAreaContainer/TabContainer" unique_id=1030319876]
+[node name="InspectorContainer" type="VSplitContainer" parent="SafeAreaContainer/VBoxContainer/TabContainer" unique_id=1030319876]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -65,26 +115,10 @@ drag_nested_intersections = true
 metadata/_tab_index = 2
 metadata/_tab_name = "Inspector"
 
-[node name="WidgetPalette" parent="SafeAreaContainer/TabContainer/InspectorContainer" unique_id=232280490 instance=ExtResource("6_ntvbu")]
+[node name="WidgetPalette" parent="SafeAreaContainer/VBoxContainer/TabContainer/InspectorContainer" unique_id=232280490 instance=ExtResource("6_ntvbu")]
 custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 
-[node name="PropertyPanel" parent="SafeAreaContainer/TabContainer/InspectorContainer" unique_id=77828116 instance=ExtResource("7_rloah")]
+[node name="PropertyPanel" parent="SafeAreaContainer/VBoxContainer/TabContainer/InspectorContainer" unique_id=77828116 instance=ExtResource("7_rloah")]
 layout_mode = 2
 size_flags_horizontal = 3
-
-[node name="Control" type="Control" parent="SafeAreaContainer" unique_id=658884589]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="MenuBar" parent="SafeAreaContainer/Control" unique_id=354118321 instance=ExtResource("8_l4mf0")]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -40.0
-offset_top = 8.0
-offset_right = -8.0
-offset_bottom = 40.0
-grow_horizontal = 0

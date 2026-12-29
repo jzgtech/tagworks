@@ -107,6 +107,18 @@ corner_radius_top_right = 4
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sql5f"]
 bg_color = Color(0.078431375, 0.078431375, 0.078431375, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_TabContainerEditing"]
+bg_color = Color(0.16078432, 0.16078432, 0.16078432, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.6509804, 0, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ituaa"]
 bg_color = Color(0.16078432, 0.16078432, 0.16078432, 1)
 corner_radius_top_left = 8
@@ -143,6 +155,9 @@ TabContainer/styles/tab_hovered = SubResource("StyleBoxFlat_ucq4j")
 TabContainer/styles/tab_selected = SubResource("StyleBoxFlat_ha1y0")
 TabContainer/styles/tab_unselected = SubResource("StyleBoxEmpty_ic263")
 TabContainer/styles/tabbar_background = SubResource("StyleBoxFlat_sql5f")
+TabContainer_Main/base_type = &"TabContainer"
+TabContainer_MainEditing/base_type = &"TabContainer"
+TabContainer_MainEditing/styles/panel = SubResource("StyleBoxFlat_TabContainerEditing")
 Tree/icons/add = ExtResource("1_am47r")
 Tree/icons/delete = ExtResource("2_ituaa")
 Tree/icons/edit = ExtResource("3_vpu3r")

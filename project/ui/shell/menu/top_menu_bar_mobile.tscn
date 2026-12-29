@@ -2,16 +2,50 @@
 
 [ext_resource type="Script" uid="uid://g3mqu8n8vm6n" path="res://ui/shell/menu/top_menu_bar_mobile.gd" id="1_8l0b3"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_editing"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.28, 0.19, 0.08, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
 [node name="Container" type="HBoxContainer" unique_id=354118321]
 script = ExtResource("1_8l0b3")
+
+[node name="EditingIndicator" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_editing")
+
+[node name="Content" type="HBoxContainer" parent="EditingIndicator"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="Label" parent="EditingIndicator/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
+theme_override_font_sizes/font_size = 12
+text = "✎"
+
+[node name="Label" type="Label" parent="EditingIndicator/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
+theme_override_font_sizes/font_size = 12
+text = "MOBILE_EDITING"
 
 [node name="EditModeButton" type="Button" parent="." unique_id=2043507131]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
-toggle_mode = true
-text = "✏️"
+theme_override_font_sizes/font_size = 14
+text = "MOBILE_EDITING_DONE"
 
 [node name="MenuButton" type="MenuButton" parent="." unique_id=1188621164]
 unique_name_in_owner = true

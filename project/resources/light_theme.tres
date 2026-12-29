@@ -20,6 +20,18 @@ corner_radius_top_right = 4
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6x1a3"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_TabContainerEditing"]
+bg_color = Color(0.8980392, 0.8980392, 0.8980392, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.6509804, 0, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ic263"]
 bg_color = Color(0.7607843, 0.7607843, 0.7607843, 1)
 
@@ -40,6 +52,9 @@ TabContainer/styles/tab_disabled = SubResource("StyleBoxEmpty_a3jak")
 TabContainer/styles/tab_hovered = SubResource("StyleBoxFlat_yg5ax")
 TabContainer/styles/tab_selected = SubResource("StyleBoxFlat_opt75")
 TabContainer/styles/tab_unselected = SubResource("StyleBoxEmpty_6x1a3")
+TabContainer_Main/base_type = &"TabContainer"
+TabContainer_MainEditing/base_type = &"TabContainer"
+TabContainer_MainEditing/styles/panel = SubResource("StyleBoxFlat_TabContainerEditing")
 Tree/colors/font_color = Color(0.23529412, 0.23529412, 0.23529412, 1)
 Tree/styles/hovered = SubResource("StyleBoxFlat_ic263")
 Tree/styles/panel = SubResource("StyleBoxFlat_nntjw")
