@@ -73,6 +73,12 @@ func load_page(page: ReactivePage) -> void:
 
 	_mount_page_inspector(page)
 
+func refresh_inspector() -> void:
+	if _current_widget != null:
+		load_widget(_current_widget)
+	elif _current_page != null:
+		load_page(_current_page)
+
 # ── Clear / Mount ─────────────────────────────────────────────────────────────
 
 func clear() -> void:

@@ -60,3 +60,15 @@ msgstr "Geöffnete Arbeitsfläche auswählen"
 
 msgid "MOBILE_CLOSE_CANVAS"
 msgstr "Arbeitsfläche schließen"
+
+msgid "MOBILE_ADD_WIDGET"
+msgstr "Widget hinzufügen"
+
+msgid "MOBILE_PROPERTIES"
+msgstr "Eigenschaften"
+
+msgid "MOBILE_EXPAND"
+msgstr "Vergrößern"
+
+msgid "MOBILE_COLLAPSE"
+msgstr "Verkleinern"

@@ -60,3 +60,15 @@ msgstr "Select open canvas"
 
 msgid "MOBILE_CLOSE_CANVAS"
 msgstr "Close canvas"
+
+msgid "MOBILE_ADD_WIDGET"
+msgstr "Add widget"
+
+msgid "MOBILE_PROPERTIES"
+msgstr "Properties"
+
+msgid "MOBILE_EXPAND"
+msgstr "Expand"
+
+msgid "MOBILE_COLLAPSE"
+msgstr "Collapse"

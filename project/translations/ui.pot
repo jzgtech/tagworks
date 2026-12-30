@@ -70,3 +70,19 @@ msgstr ""
 #. Mobile toolbar — closes the active canvas
 msgid "MOBILE_CLOSE_CANVAS"
 msgstr ""
+
+#. Mobile editor — opens the widget palette
+msgid "MOBILE_ADD_WIDGET"
+msgstr ""
+
+#. Mobile editor — opens properties for the selected widget
+msgid "MOBILE_PROPERTIES"
+msgstr ""
+
+#. Mobile editor — expands the bottom sheet
+msgid "MOBILE_EXPAND"
+msgstr ""
+
+#. Mobile editor — collapses the bottom sheet
+msgid "MOBILE_COLLAPSE"
+msgstr ""

@@ -19,6 +19,9 @@ TagWorks enables engineers to rapidly build interactive canvases using live OPC 
 - **Mobile-Ready Monitoring** — Access and monitor equipment workflows seamlessly across desktop and mobile devices.
 - **Lightweight Workflow** — Prototype and test process data without heavy SCADA/HMI overhead.
 
+On mobile, open a canvas in edit mode to add widgets or edit a selected widget's
+properties in an expandable sheet. The Inspector tab remains available.
+
 ## Open-source notices
 
 The About window links to [the TagWorks website](https://tagworks.jzgtech.com).

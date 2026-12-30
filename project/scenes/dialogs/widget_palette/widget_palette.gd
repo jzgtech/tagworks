@@ -1,6 +1,10 @@
 class_name WidgetPalette
 extends PanelContainer
 
+signal widget_chosen
+
+var select_on_single_tap: bool = false
+
 @onready var search_bar:   LineEdit  = %SearchBar
 @onready var palette_list: ItemList  = %PaletteList
 #@onready var cancel_btn:   Button    = %Button
@@ -15,6 +19,7 @@ func _ready() -> void:
 	# Connect new search and item list signals
 	search_bar.text_changed.connect(_on_search_text_changed)
 	palette_list.item_activated.connect(_on_item_activated)
+	palette_list.item_selected.connect(_on_item_selected)
 	
 	#cancel_btn.pressed.connect(_on_cancel_pressed)
 
@@ -53,10 +58,15 @@ func _rebuild_palette() -> void:
 func _on_search_text_changed(_new_text: String) -> void:
 	_rebuild_palette()
 
+func _on_item_selected(index: int) -> void:
+	if select_on_single_tap:
+		_on_item_activated(index)
+
 func _on_item_activated(index: int) -> void:
 	if index >= 0 and index < _filtered_descriptors.size():
 		var descriptor: WidgetExtensionDescriptor = _filtered_descriptors[index]
 		IntentBus.add_widget_requested.emit(descriptor.content_scene)
+		widget_chosen.emit()
 
 func _on_cancel_pressed() -> void:
 	hide()

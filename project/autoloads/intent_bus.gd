@@ -15,6 +15,10 @@ signal edit_page_requested(page: ReactivePage)
 signal add_widget_requested(scene: PackedScene)
 @warning_ignore("unused_signal")
 signal delete_widget_requested(widget: ReactiveWidget)
+@warning_ignore("unused_signal")
+signal show_widget_palette_requested()
+@warning_ignore("unused_signal")
+signal show_widget_properties_requested()
 
 # ── Servers ───────────────────────────────────────────────────────────────────
 @warning_ignore("unused_signal")

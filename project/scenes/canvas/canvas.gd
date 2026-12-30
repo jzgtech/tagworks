@@ -157,6 +157,7 @@ func _on_context_menu_id_pressed(id: int) -> void:
 
 		MENU_EDIT_PROPERTIES:
 			_select_target(_context_target)
+			IntentBus.show_widget_properties_requested.emit()
 
 		MENU_DELETE:
 			if _context_target is BaseWidget:

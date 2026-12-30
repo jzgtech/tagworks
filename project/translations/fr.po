@@ -60,3 +60,15 @@ msgstr "Sélectionner un canevas ouvert"
 
 msgid "MOBILE_CLOSE_CANVAS"
 msgstr "Fermer le canevas"
+
+msgid "MOBILE_ADD_WIDGET"
+msgstr "Ajouter un widget"
+
+msgid "MOBILE_PROPERTIES"
+msgstr "Propriétés"
+
+msgid "MOBILE_EXPAND"
+msgstr "Agrandir"
+
+msgid "MOBILE_COLLAPSE"
+msgstr "Réduire"

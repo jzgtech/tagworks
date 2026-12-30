@@ -165,6 +165,69 @@ func _run() -> void:
 	_check(not mobile_scroll.get_h_scroll_bar().visible and not mobile_scroll.get_v_scroll_bar().visible,
 		"The mobile editor preset does not cause scrollbars")
 
+	AppState.edit_mode.value = true
+	var actions: Control = mobile.get_node("%EditorActions")
+	var sheet: Control = mobile.get_node("%EditorSheet")
+	var sheet_content: Control = mobile.get_node("%SheetContent")
+	var palette: WidgetPalette = mobile.get_node("%WidgetPalette")
+	var properties: PropertyPanel = mobile.get_node("%PropertyPanel")
+	var properties_button: Button = mobile.get_node("%WidgetPropertiesButton")
+	_check(actions.visible and properties_button.disabled,
+		"Editor actions are visible in edit mode and properties require a selection")
+	var add_button: Button = mobile.get_node("%AddWidgetButton")
+	add_button.pressed.emit()
+	_check(sheet.visible and palette.get_parent() == sheet_content and main_tabs.current_tab == 1,
+		"Add opens the existing palette over the canvas")
+	var expand_button: Button = mobile.get_node("%ExpandSheetButton")
+	var half_height: float = sheet.size.y
+	expand_button.pressed.emit()
+	_check(sheet.size.y > half_height, "The editor sheet can be expanded")
+	var label_index: int = -1
+	for index: int in palette._filtered_descriptors.size():
+		if palette._filtered_descriptors[index].id == "com.jzgtech.label":
+			label_index = index
+			break
+	_check(label_index >= 0, "The built-in label is available in the palette")
+	if label_index >= 0:
+		palette.palette_list.item_selected.emit(label_index)
+		_check(not sheet.visible and palette.get_parent() == mobile.get_node("%InspectorContainer")
+			and mobile_page.canvas.widgets.size() == 1,
+			"Choosing a widget adds it to the active canvas and closes the palette")
+		for i: int in 2:
+			await get_tree().process_frame
+		var selected_widget: ReactiveWidget = mobile_page.canvas.widgets.get_at(0) as ReactiveWidget
+		AppState.selected_widgets.value = [selected_widget]
+		_check(not properties_button.disabled, "Selecting a widget enables properties")
+		properties_button.pressed.emit()
+		_check(sheet.visible and properties.get_parent() == sheet_content
+			and AppState.selected_widgets.get_at(0) == selected_widget,
+			"Properties open over the canvas without clearing the selection")
+		for i: int in 2:
+			await get_tree().process_frame
+		var inspector_slot: Control = properties.get_node("%ContentSlot")
+		var inspector: Node = inspector_slot.get_child(0)
+		var text_editor: DynamicFieldEditor = inspector.get_node("%TextDynamicFieldEditor")
+		text_editor._on_constant_changed("Edited in sheet")
+		var text_field: ReactiveDynamicField = selected_widget.properties.value["text"] as ReactiveDynamicField
+		_check(text_field.constant_value.value == "Edited in sheet",
+			"The reparented inspector remains bound to the selected widget")
+		var close_sheet: Button = mobile.get_node("%CloseSheetButton")
+		close_sheet.pressed.emit()
+		_check(not sheet.visible and properties.get_parent() == mobile.get_node("%InspectorContainer")
+			and AppState.selected_widgets.get_at(0) == selected_widget,
+			"Closing properties restores the inspector and preserves the selection")
+	add_button.pressed.emit()
+	main_tabs.current_tab = 0
+	_check(not sheet.visible and palette.get_parent() == mobile.get_node("%InspectorContainer"),
+		"Leaving the editor closes the sheet and restores the palette")
+	main_tabs.current_tab = 1
+	IntentBus.show_widget_palette_requested.emit()
+	_check(sheet.visible, "The canvas add-widget action opens the mobile palette")
+	AppState.edit_mode.value = false
+	_check(not sheet.visible and not actions.visible
+		and palette.get_parent() == mobile.get_node("%InspectorContainer"),
+		"Leaving edit mode closes the sheet and hides editor actions")
+
 	var long_page: ReactivePage = ReactivePage.create("A very long canvas page name")
 	AppState.current_project.add_page(long_page)
 	AppState.active_page.value = long_page
