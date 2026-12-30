@@ -1,9 +1,5 @@
 [gd_resource type="Theme" format=3 uid="uid://be2f5ad1wm1f4"]
 
-[ext_resource type="Texture2D" uid="uid://ddno3lnnpx35y" path="res://resources/icons/plus.svg" id="1_am47r"]
-[ext_resource type="Texture2D" uid="uid://cx0ca50fvox5g" path="res://resources/icons/trash.svg" id="2_ituaa"]
-[ext_resource type="Texture2D" uid="uid://cssufdjk6ktrj" path="res://resources/icons/settings-2.svg" id="3_vpu3r"]
-
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6x1a3"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vpu3r"]
@@ -158,9 +154,6 @@ TabContainer/styles/tabbar_background = SubResource("StyleBoxFlat_sql5f")
 TabContainer_Main/base_type = &"TabContainer"
 TabContainer_MainEditing/base_type = &"TabContainer"
 TabContainer_MainEditing/styles/panel = SubResource("StyleBoxFlat_TabContainerEditing")
-Tree/icons/add = ExtResource("1_am47r")
-Tree/icons/delete = ExtResource("2_ituaa")
-Tree/icons/edit = ExtResource("3_vpu3r")
 ThemedIcon/colors/accent = Color(0.12156863, 0.11764706, 0.10980392, 1)
 ThemedIcon/colors/danger = Color(0.3882353, 0.37254903, 0.34901962, 1)
 ThemedIcon/colors/muted = Color(0.68, 0.68, 0.68, 1)

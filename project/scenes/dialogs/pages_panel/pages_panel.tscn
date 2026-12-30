@@ -3,6 +3,25 @@
 [ext_resource type="Script" uid="uid://cgqbbbt10o72e" path="res://scenes/dialogs/pages_panel/pages_panel.gd" id="1_jrqfq"]
 [ext_resource type="Theme" uid="uid://be2f5ad1wm1f4" path="res://resources/dark_theme.tres" id="1_rhg2w"]
 [ext_resource type="Script" uid="uid://6gv7wbdebvey" path="res://scenes/dialogs/pages_panel/page_tree.gd" id="3_gfkhq"]
+[ext_resource type="Script" uid="uid://4lrplh53muus" path="res://resources/icons/themed_texture.gd" id="4_dc3v7"]
+[ext_resource type="Texture2D" uid="uid://u7uu8so6dgkf" path="res://resources/icons/add_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" id="5_f6vtu"]
+[ext_resource type="Texture2D" uid="uid://25ib27fx1y61" path="res://resources/icons/delete_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" id="6_qlxod"]
+[ext_resource type="Texture2D" uid="uid://dm8o3fto87f8i" path="res://resources/icons/edit_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" id="7_4jkd2"]
+
+[sub_resource type="Resource" id="Resource_rhg2w"]
+script = ExtResource("4_dc3v7")
+texture = ExtResource("5_f6vtu")
+metadata/_custom_type_script = "uid://4lrplh53muus"
+
+[sub_resource type="Resource" id="Resource_dc3v7"]
+script = ExtResource("4_dc3v7")
+texture = ExtResource("6_qlxod")
+metadata/_custom_type_script = "uid://4lrplh53muus"
+
+[sub_resource type="Resource" id="Resource_f6vtu"]
+script = ExtResource("4_dc3v7")
+texture = ExtResource("7_4jkd2")
+metadata/_custom_type_script = "uid://4lrplh53muus"
 
 [node name="PagesPanel" type="PanelContainer" unique_id=1118176807]
 offset_right = 200.0
@@ -41,6 +60,9 @@ size_flags_vertical = 3
 allow_reselect = true
 allow_rmb_select = true
 script = ExtResource("3_gfkhq")
+icon_add = SubResource("Resource_rhg2w")
+icon_delete = SubResource("Resource_dc3v7")
+icon_edit = SubResource("Resource_f6vtu")
 
 [node name="AddPageButtonContainer" type="CenterContainer" parent="." unique_id=980302333]
 unique_name_in_owner = true

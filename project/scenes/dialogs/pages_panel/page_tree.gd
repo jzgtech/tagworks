@@ -4,9 +4,9 @@ const BUTTON_ID_ADD:    int = 5
 const BUTTON_ID_DELETE: int = 10
 const BUTTON_ID_EDIT:   int = 15
 
-var icon_add: Texture2D
-var icon_delete: Texture2D
-var icon_edit: Texture2D
+@export var icon_add: ThemedTexture
+@export var icon_delete: ThemedTexture
+@export var icon_edit: ThemedTexture
 
 var hovered_item: TreeItem = null
 var selected_item: TreeItem = null
@@ -14,9 +14,6 @@ var placeholder: PlaceholderTexture2D = PlaceholderTexture2D.new()
 
 func _ready() -> void:
 	placeholder.size = Vector2(16, 16)
-	icon_add = get_theme_icon("add")
-	icon_delete = get_theme_icon("delete")
-	icon_edit = get_theme_icon("edit")
 	
 	set_process_input(true)
 	button_clicked.connect(_on_button_clicked)
@@ -69,9 +66,15 @@ func _on_item_exited(item: TreeItem) -> void:
 func _add_item_buttons(item: TreeItem) -> void:
 	_clear_item_buttons(item)
 	if AppState.edit_mode.value:
-		item.add_button(0, icon_add, BUTTON_ID_ADD, false, "Add Child Page")
-		item.add_button(0, icon_delete, BUTTON_ID_DELETE, false, "Delete Page")
-		item.add_button(0, icon_edit, BUTTON_ID_EDIT, false, "Edit Page")
+		if icon_add:
+			item.add_button(0, icon_add.texture, BUTTON_ID_ADD, false, "Add Child Page")
+			item.set_button_color(0, BUTTON_ID_ADD, icon_add.role)
+		if icon_delete:
+			item.add_button(0, icon_delete.texture, BUTTON_ID_DELETE, false, "Delete Page")
+			item.set_button_color(0, BUTTON_ID_ADD, icon_delete.role)
+		if icon_edit:
+			item.add_button(0, icon_edit.texture, BUTTON_ID_EDIT, false, "Edit Page")
+			item.set_button_color(0, BUTTON_ID_ADD, icon_edit.role)
 
 func _on_edit_mode_changed(_edit_mode: ReactiveBool) -> void:
 	# Refresh buttons immediately on whichever item is currently active
