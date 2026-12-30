@@ -68,13 +68,13 @@ func _add_item_buttons(item: TreeItem) -> void:
 	if AppState.edit_mode.value:
 		if icon_add:
 			item.add_button(0, icon_add.texture, BUTTON_ID_ADD, false, "Add Child Page")
-			item.set_button_color(0, BUTTON_ID_ADD, icon_add.role)
+			item.set_button_color(0, item.get_button_by_id(0, BUTTON_ID_ADD), icon_add.get_color(self))
 		if icon_delete:
 			item.add_button(0, icon_delete.texture, BUTTON_ID_DELETE, false, "Delete Page")
-			item.set_button_color(0, BUTTON_ID_ADD, icon_delete.role)
+			item.set_button_color(0, item.get_button_by_id(0, BUTTON_ID_DELETE), icon_delete.get_color(self))
 		if icon_edit:
 			item.add_button(0, icon_edit.texture, BUTTON_ID_EDIT, false, "Edit Page")
-			item.set_button_color(0, BUTTON_ID_ADD, icon_edit.role)
+			item.set_button_color(0, item.get_button_by_id(0, BUTTON_ID_EDIT), icon_edit.get_color(self))
 
 func _on_edit_mode_changed(_edit_mode: ReactiveBool) -> void:
 	# Refresh buttons immediately on whichever item is currently active

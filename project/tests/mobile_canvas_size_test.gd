@@ -106,6 +106,44 @@ func _run() -> void:
 		await get_tree().process_frame
 
 	var page_tree: Tree = mobile.get_node("%PageContainer/PagesPanel").get_node("%PageTree")
+	var page_item: TreeItem = page_tree.get_root().get_first_child()
+	var add_icon: ThemedTexture = page_tree.get("icon_add")
+	var delete_icon: ThemedTexture = page_tree.get("icon_delete")
+	var edit_icon: ThemedTexture = page_tree.get("icon_edit")
+	var test_add: ThemedTexture = add_icon.duplicate() as ThemedTexture
+	var test_delete: ThemedTexture = delete_icon.duplicate() as ThemedTexture
+	var test_edit: ThemedTexture = edit_icon.duplicate() as ThemedTexture
+	test_add.role = ThemedIcon.IconRole.PRIMARY
+	test_delete.role = ThemedIcon.IconRole.DANGER
+	test_edit.role = ThemedIcon.IconRole.ACCENT
+	page_tree.set("icon_add", test_add)
+	page_tree.set("icon_delete", test_delete)
+	page_tree.set("icon_edit", test_edit)
+	AppState.edit_mode.value = true
+	page_item.select(0)
+	page_tree.call("_on_item_selected")
+	_check(page_item.get_button_count(0) == 3
+		and page_item.get_button_id(0, 0) == 5
+		and page_item.get_button_id(0, 1) == 10
+		and page_item.get_button_id(0, 2) == 15
+		and page_item.get_button_color(0, 0) == test_add.get_color(page_tree)
+		and page_item.get_button_color(0, 1) == test_delete.get_color(page_tree)
+		and page_item.get_button_color(0, 2) == test_edit.get_color(page_tree),
+		"Selected page buttons use their own themed colors")
+	page_tree.set("icon_add", null)
+	page_tree.call("_on_item_selected")
+	_check(page_item.get_button_count(0) == 2
+		and page_item.get_button_by_id(0, 5) == -1
+		and page_item.get_button_id(0, 0) == 10
+		and page_item.get_button_id(0, 1) == 15
+		and page_item.get_button_color(0, 0) == test_delete.get_color(page_tree)
+		and page_item.get_button_color(0, 1) == test_edit.get_color(page_tree),
+		"Page button colors remain correct when an earlier icon is absent")
+	page_tree.set("icon_add", add_icon)
+	page_tree.set("icon_delete", delete_icon)
+	page_tree.set("icon_edit", edit_icon)
+	AppState.edit_mode.value = false
+
 	canvas_tab.button_pressed = true
 	canvas_tab.pressed.emit()
 	_check(main_tabs.current_tab == 1 and canvas_tab.button_pressed and not project_tab.button_pressed,
