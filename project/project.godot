@@ -13,11 +13,13 @@ config_version=5
 config/name="TagWorks"
 config/version="0.1.8-alpha"
 run/main_scene="uid://dcgh5l37a2nx2"
+run/disable_stdout=true
+run/disable_stderr=true
+run/print_header=false
 config/use_custom_user_dir=true
 config/custom_user_dir_name="TagWorks"
 config/features=PackedStringArray("4.8", "Mobile")
 run/low_processor_mode=true
-run/low_processor_mode_sleep_usec=10000
 boot_splash/show_image=false
 config/icon="uid://dxy3mppjwsw77"
 config/windows_native_icon="res://resources/icon.ico"
@@ -55,8 +57,8 @@ gdscript/warnings/inferred_declaration=1
 
 [display]
 
-window/size/viewport_width=950
-window/size/viewport_height=700
+window/size/viewport_width=700
+window/size/viewport_height=550
 window/size/resizable=false
 window/size/borderless=true
 window/size/transparent=true
@@ -69,6 +71,7 @@ window/subwindows/embed_subwindows=false
 window/stretch/aspect="ignore"
 window/per_pixel_transparency/allowed=true
 window/handheld/orientation=6
+window/vsync/vsync_mode=0
 window/ios/hide_status_bar=false
 
 [file_customization]
@@ -223,8 +226,7 @@ locale/translations=PackedStringArray("res://translations/en.po", "res://transla
 
 [rendering]
 
-renderer/rendering_method="gl_compatibility"
-renderer/rendering_method.mobile="gl_compatibility"
+rendering_device/driver.windows="d3d12"
 textures/vram_compression/import_etc2_astc=true
 2d/snap/snap_2d_transforms_to_pixel=true
 2d/snap/snap_2d_vertices_to_pixel=true
