@@ -12,6 +12,7 @@ var _log_file: FileAccess = null
 ## Tracks emission and handler call counts per signal.
 ## Structure: { "BusName.signal_name": { "emitted": int, "handlers": { "handler_desc": int } } }
 var _stats: Dictionary = {}
+var _wrapped_handlers: Dictionary = {}
 
 var _poll_timer: Timer = Timer.new()
 
@@ -87,8 +88,10 @@ func _connect_bus(bus: Node, bus_name: String) -> void:
 
 			bus.disconnect(signal_name, original_callable)
 
-			var wrapped: Callable = _wrap_handler(original_callable, full_name, handler_desc, arg_count)
-			bus.connect(signal_name, wrapped)
+			var wrapped: Callable = _wrap_handler(
+				original_callable, full_name, handler_desc, arg_count, bus, signal_name
+			)
+			bus.connect(signal_name, wrapped, int(conn["flags"]))
 
 		var emit_logger: Callable = _make_emit_logger(bus_name, signal_name, arg_count)
 		bus.connect(signal_name, emit_logger)
@@ -96,6 +99,7 @@ func _connect_bus(bus: Node, bus_name: String) -> void:
 # ── Late Connection Polling ───────────────────────────────────────────────────
 
 func _poll_late_connections() -> void:
+	_prune_invalid_handlers()
 	_scan_for_late_connections(IntentBus, "IntentBus")
 
 
@@ -115,17 +119,22 @@ func _scan_for_late_connections(bus: Node, bus_name: String) -> void:
 			var callable:     Callable = conn["callable"]
 			var handler_desc: String   = _describe_callable(callable)
 
-			if _stats[full_name]["handlers"].has(handler_desc):
+			if _wrapped_handlers.has(callable):
 				continue
 			if callable.get_object() == self:
 				continue
+			if arg_count > 3:
+				continue
 
-			_stats[full_name]["handlers"][handler_desc] = 0
+			if not _stats[full_name]["handlers"].has(handler_desc):
+				_stats[full_name]["handlers"][handler_desc] = 0
 			_write("[%s] [CONNECT] %s → %s (late)" % [_timestamp(), full_name, handler_desc])
 
 			bus.disconnect(signal_name, callable)
-			var wrapped: Callable = _wrap_handler(callable, full_name, handler_desc, arg_count)
-			bus.connect(signal_name, wrapped)
+			var wrapped: Callable = _wrap_handler(
+				callable, full_name, handler_desc, arg_count, bus, signal_name
+			)
+			bus.connect(signal_name, wrapped, int(conn["flags"]))
 
 # ── Handler Wrapping ──────────────────────────────────────────────────────────
 
@@ -134,32 +143,54 @@ func _wrap_handler(
 	original:     Callable,
 	full_name:    String,
 	handler_desc: String,
-	arg_count:    int
+	arg_count:    int,
+	bus:          Node,
+	signal_name:  String
 ) -> Callable:
+	var wrapped: Callable
 	match arg_count:
 		0:
-			return func() -> void:
-				_stats[full_name]["handlers"][handler_desc] += 1
-				_write("[%s] [HANDLER] %s → %s called" % [_timestamp(), full_name, handler_desc])
-				original.call()
+			wrapped = func() -> void:
+				_invoke_handler(original, full_name, handler_desc, [])
 		1:
-			return func(a: Variant) -> void:
-				_stats[full_name]["handlers"][handler_desc] += 1
-				_write("[%s] [HANDLER] %s → %s called(%s)" % [_timestamp(), full_name, handler_desc, str(a)])
-				original.call(a)
+			wrapped = func(a: Variant) -> void:
+				_invoke_handler(original, full_name, handler_desc, [a])
 		2:
-			return func(a: Variant, b: Variant) -> void:
-				_stats[full_name]["handlers"][handler_desc] += 1
-				_write("[%s] [HANDLER] %s → %s called(%s, %s)" % [_timestamp(), full_name, handler_desc, str(a), str(b)])
-				original.call(a, b)
+			wrapped = func(a: Variant, b: Variant) -> void:
+				_invoke_handler(original, full_name, handler_desc, [a, b])
 		3:
-			return func(a: Variant, b: Variant, c: Variant) -> void:
-				_stats[full_name]["handlers"][handler_desc] += 1
-				_write("[%s] [HANDLER] %s → %s called(%s, %s, %s)" % [_timestamp(), full_name, handler_desc, str(a), str(b), str(c)])
-				original.call(a, b, c)
+			wrapped = func(a: Variant, b: Variant, c: Variant) -> void:
+				_invoke_handler(original, full_name, handler_desc, [a, b, c])
 		_:
 			push_warning("SignalLogger: '%s' has >3 args — handler wrapping skipped." % full_name)
 			return original
+	_wrapped_handlers[wrapped] = { "original": original, "bus": bus, "signal": signal_name }
+	return wrapped
+
+func _invoke_handler(original: Callable, full_name: String, handler_desc: String, args: Array) -> void:
+	if not original.is_valid():
+		_prune_invalid_handlers()
+		return
+	_stats[full_name]["handlers"][handler_desc] += 1
+	var arg_str: String = ", ".join(args.map(func(a: Variant) -> String: return str(a)))
+	_write("[%s] [HANDLER] %s → %s called(%s)" % [_timestamp(), full_name, handler_desc, arg_str])
+	original.callv(args)
+
+func _prune_invalid_handlers() -> void:
+	for wrapped: Callable in _wrapped_handlers.keys():
+		var entry: Dictionary = _wrapped_handlers[wrapped]
+		var original: Callable = entry["original"]
+		var bus: Variant = entry["bus"]
+		var signal_name: String = entry["signal"]
+		if not is_instance_valid(bus) or not original.is_valid():
+			if is_instance_valid(bus) and bus.is_connected(signal_name, wrapped):
+				bus.disconnect(signal_name, wrapped)
+				_write("[%s] [DISCONNECT] %s.%s → freed handler" % [
+					_timestamp(), _get_bus_name(bus), signal_name
+				])
+			_wrapped_handlers.erase(wrapped)
+		elif not bus.is_connected(signal_name, wrapped):
+			_wrapped_handlers.erase(wrapped)
 
 
 ## Returns a callable that logs the emission of a signal.
@@ -202,7 +233,7 @@ func watch_connection(bus: Node, signal_name: String, original: Callable) -> Cal
 	_stats[full_name]["handlers"][handler_desc] = 0
 	_write("[%s] [CONNECT] %s → %s" % [_timestamp(), full_name, handler_desc])
 
-	return _wrap_handler(original, full_name, handler_desc, arg_count)
+	return _wrap_handler(original, full_name, handler_desc, arg_count, bus, signal_name)
 
 # ── Logging ───────────────────────────────────────────────────────────────────
 

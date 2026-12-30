@@ -51,6 +51,7 @@ func _run() -> void:
 	_check(saved_scroll.get_h_scroll_bar().visible and saved_scroll.get_v_scroll_bar().visible,
 		"An oversized canvas remains scrollable")
 
+	SignalLogger._poll_late_connections()
 	host.queue_free()
 	await get_tree().process_frame
 
@@ -104,6 +105,7 @@ func _run() -> void:
 	for i: int in 6:
 		await get_tree().process_frame
 
+	var page_tree: Tree = mobile.get_node("%PageContainer/PagesPanel").get_node("%PageTree")
 	canvas_tab.button_pressed = true
 	canvas_tab.pressed.emit()
 	_check(main_tabs.current_tab == 1 and canvas_tab.button_pressed and not project_tab.button_pressed,
