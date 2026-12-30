@@ -21,6 +21,7 @@ TagWorks enables engineers to rapidly build interactive canvases using live OPC 
 
 ## Open-source notices
 
-The About window's Licenses tab contains Godot's component notices and the
+The About window links to [the TagWorks website](https://tagworks.jzgtech.com).
+Its Licenses tab contains Godot's component notices and the
 bundled OPC UA extension's license and third-party notices. The extension notice
 also describes the source-availability requirements for open62541.

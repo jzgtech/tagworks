@@ -20,10 +20,32 @@ func _run() -> void:
 	var title: Label = dialog.get_node("%NoticeTitle")
 	var notice: RichTextLabel = dialog.get_node("%NoticeText")
 	var copy: Button = dialog.get_node("%CopyNotice")
-	var version: Label = dialog.get_node("%VersionLabel")
+	var app_name: Label = dialog.get_node("%AppName")
+	var subtitle: Label = dialog.get_node("%Subtitle")
+	var tabs: TabContainer = dialog.get_node("%Tabs")
+	var website: LinkButton = dialog.get_node("%Website")
+	var content: VBoxContainer = dialog.get_node("%Content")
+	var browser: BoxContainer = dialog.get_node("%Browser")
 
-	_check(version.text == "Version %s" % ProjectSettings.get_setting("application/config/version"),
-		"About uses the configured application version")
+	_check(app_name.text == ProjectSettings.get_setting("application/config/name")
+		and subtitle.text.contains(String(ProjectSettings.get_setting("application/config/version")))
+		and subtitle.text.contains(String(Engine.get_version_info()["string"])),
+		"About shows the application name and version and the running Godot version")
+	_check(tabs.get_tab_count() == 3 and tabs.get_tab_title(0) == "About"
+		and tabs.get_tab_title(1) == "Credits" and tabs.get_tab_title(2) == "Licenses",
+		"About provides overview, credits and license tabs")
+	_check(website.text == "tagworks.jzgtech.com"
+		and website.pressed.is_connected(Callable(dialog, "_open_website")),
+		"The website link is connected")
+	content.size.x = 320
+	content.resized.emit()
+	_check(browser.vertical and components.custom_minimum_size.x == 0,
+		"The license browser stacks at mobile widths")
+	content.size.x = 640
+	content.resized.emit()
+	_check(not browser.vertical and components.custom_minimum_size.x == 180,
+		"The license browser displays columns at wider widths")
+
 	_check(title.text == "Godot Engine" and notice.text == Engine.get_license_text(),
 		"Godot's full license is selected by default")
 	_check(notice.selection_enabled and not notice.bbcode_enabled,

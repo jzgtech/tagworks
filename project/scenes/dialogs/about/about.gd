@@ -4,8 +4,15 @@ const NOTICE_FILES: Dictionary = {
 	"Godot OPC UA GDExtension": "res://addons/godot_opcua/LICENSE",
 	"Godot OPC UA third-party notices": "res://addons/godot_opcua/THIRD_PARTY_LICENSES.md",
 }
+const WEBSITE_URL: String = "https://tagworks.jzgtech.com"
+const BROWSER_HORIZONTAL_MIN_WIDTH: float = 520.0
 
-@onready var _version_label: Label = %VersionLabel
+@onready var _content: VBoxContainer = %Content
+@onready var _app_name: Label = %AppName
+@onready var _subtitle: Label = %Subtitle
+@onready var _browser: BoxContainer = %Browser
+@onready var _website: LinkButton = %Website
+@onready var _website_status: Label = %WebsiteStatus
 @onready var _search: LineEdit = %Search
 @onready var _components: ItemList = %Components
 @onready var _notice_title: Label = %NoticeTitle
@@ -17,13 +24,36 @@ var _notices: Dictionary[String, String] = {}
 var _selected_component: String = "Godot Engine"
 
 func _ready() -> void:
-	_version_label.text = "Version %s" % ProjectSettings.get_setting("application/config/version", "")
+	theme = preload("res://resources/dark_theme.tres") if DisplayServer.is_dark_mode() else preload("res://resources/light_theme.tres")
+	_app_name.text = ProjectSettings.get_setting("application/config/name", "TagWorks")
+	var app_version: String = ProjectSettings.get_setting("application/config/version", "")
+	_subtitle.text = "Powered by Godot %s" % Engine.get_version_info()["string"]
+	if not app_version.strip_edges().is_empty():
+		_subtitle.text = "Version %s  |  %s" % [app_version, _subtitle.text]
 	_search.text_changed.connect(_filter_components)
 	_components.item_selected.connect(_select_component)
 	_copy_button.pressed.connect(_copy_notice)
+	_website.pressed.connect(_open_website)
 	%CloseButton.pressed.connect(func() -> void: close_requested.emit())
+	_content.resized.connect(_update_browser_layout)
 	_load_notices()
 	_filter_components("")
+	_update_browser_layout.call_deferred()
+
+func _update_browser_layout() -> void:
+	var vertical: bool = _content.size.x < BROWSER_HORIZONTAL_MIN_WIDTH
+	_browser.vertical = vertical
+	_components.custom_minimum_size = Vector2(0, 90) if vertical else Vector2(180, 0)
+	_components.size_flags_vertical = Control.SIZE_FILL if vertical else Control.SIZE_EXPAND_FILL
+
+func _open_website() -> void:
+	var result: Error = OS.shell_open(WEBSITE_URL)
+	if result != OK:
+		_website_status.text = "Unable to open the website: %s" % error_string(result)
+		_website_status.show()
+		push_warning(_website_status.text)
+	else:
+		_website_status.hide()
 
 func _load_notices() -> void:
 	var license_texts: Dictionary = Engine.get_license_info()

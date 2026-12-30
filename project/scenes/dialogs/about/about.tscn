@@ -1,122 +1,198 @@
 [gd_scene format=3 uid="uid://cqn7l1fp3wvy4"]
 
-[ext_resource type="Script" uid="uid://b5uyhhaq24c5j" path="res://scenes/safe_area_container.gd" id="1_oa2cj"]
-[ext_resource type="Texture2D" uid="uid://dxy3mppjwsw77" path="res://resources/icon.svg" id="2_oa2cj"]
+[ext_resource type="Script" uid="uid://b5uyhhaq24c5j" path="res://scenes/safe_area_container.gd" id="1_safe"]
+[ext_resource type="Texture2D" uid="uid://dxy3mppjwsw77" path="res://resources/icon.svg" id="2_icon"]
 [ext_resource type="Script" path="res://scenes/dialogs/about/about.gd" id="3_about"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_version"]
-bg_color = Color(0.078431375, 0.11764706, 0.1764706, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.2, 0.3764706, 0.54509807, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
 [node name="About" type="Window" unique_id=980154428]
-oversampling_override = 1.0
-title = "About"
+title = "About TagWorks"
 initial_position = 2
-size = Vector2i(600, 580)
+size = Vector2i(760, 560)
 minimize_disabled = true
 maximize_disabled = true
-fullscreen_shortcut_enabled = true
 script = ExtResource("3_about")
 
-[node name="Panel" type="Panel" parent="." unique_id=1420481827]
+[node name="Panel" type="Panel" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="SafeAreaContainer" type="MarginContainer" parent="Panel" unique_id=1803083427]
+[node name="SafeAreaContainer" type="MarginContainer" parent="Panel"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 20
-script = ExtResource("1_oa2cj")
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+script = ExtResource("1_safe")
 
 [node name="Content" type="VBoxContainer" parent="Panel/SafeAreaContainer"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Tabs" type="TabContainer" parent="Panel/SafeAreaContainer/Content"]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="About" type="VBoxContainer" parent="Panel/SafeAreaContainer/Content/Tabs" unique_id=539922658]
-layout_mode = 2
-theme_override_constants/separation = 10
-alignment = 1
-
-[node name="IconCenter" type="CenterContainer" parent="Panel/SafeAreaContainer/Content/Tabs/About"]
-layout_mode = 2
-
-[node name="TextureRect" type="TextureRect" parent="Panel/SafeAreaContainer/Content/Tabs/About/IconCenter" unique_id=98820453]
-custom_minimum_size = Vector2(112, 112)
-layout_mode = 2
-texture = ExtResource("2_oa2cj")
-expand_mode = 2
-stretch_mode = 4
-
-[node name="TitleLabel" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/About"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.9411765, 0.95686275, 0.98039216, 1)
-theme_override_font_sizes/font_size = 34
-text = "TagWorks"
-horizontal_alignment = 1
-
-[node name="SubtitleLabel" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/About"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.3254902, 0.7490196, 1, 1)
-theme_override_font_sizes/font_size = 16
-text = "Visual OPC UA workspace"
-horizontal_alignment = 1
-
-[node name="DescriptionLabel" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/About"]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.70980394, 0.7490196, 0.8, 1)
-theme_override_font_sizes/font_size = 14
-text = "Build interactive dashboards and monitor live industrial data."
-autowrap_mode = 3
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Separator" type="HSeparator" parent="Panel/SafeAreaContainer/Content/Tabs/About"]
-layout_mode = 2
-
-[node name="VersionCenter" type="CenterContainer" parent="Panel/SafeAreaContainer/Content/Tabs/About"]
-layout_mode = 2
-
-[node name="VersionPanel" type="PanelContainer" parent="Panel/SafeAreaContainer/Content/Tabs/About/VersionCenter"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_version")
-
-[node name="VersionMargin" type="MarginContainer" parent="Panel/SafeAreaContainer/Content/Tabs/About/VersionCenter/VersionPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 5
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 5
-
-[node name="VersionLabel" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/About/VersionCenter/VersionPanel/VersionMargin"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.70980394, 0.8352941, 0.9490196, 1)
-theme_override_font_sizes/font_size = 13
-text = "Version"
-horizontal_alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Panel/SafeAreaContainer/Content"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="Panel/SafeAreaContainer/Content/Header"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+texture = ExtResource("2_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Identity" type="VBoxContainer" parent="Panel/SafeAreaContainer/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="AppName" type="Label" parent="Panel/SafeAreaContainer/Content/Header/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AboutTitle"
+text = "TagWorks"
+text_overrun_behavior = 3
+
+[node name="Subtitle" type="Label" parent="Panel/SafeAreaContainer/Content/Header/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AboutMuted"
+autowrap_mode = 2
+
+[node name="Tabs" type="TabContainer" parent="Panel/SafeAreaContainer/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"AboutTabs"
+
+[node name="About" type="ScrollContainer" parent="Panel/SafeAreaContainer/Content/Tabs"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Overview" type="VBoxContainer" parent="Panel/SafeAreaContainer/Content/Tabs/About"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/About/Overview"]
+layout_mode = 2
+theme_type_variation = &"AboutHeading"
+text = "Visual OPC UA workspace"
+autowrap_mode = 2
+
+[node name="Description" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/About/Overview"]
+layout_mode = 2
+theme_type_variation = &"AboutBody"
+text = "Build interactive dashboards and monitor live industrial data."
+autowrap_mode = 2
+
+[node name="WorkspaceCard" type="PanelContainer" parent="Panel/SafeAreaContainer/Content/Tabs/About/Overview"]
+layout_mode = 2
+theme_type_variation = &"AboutCard"
+
+[node name="Content" type="VBoxContainer" parent="Panel/SafeAreaContainer/Content/Tabs/About/Overview/WorkspaceCard"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/About/Overview/WorkspaceCard/Content"]
+layout_mode = 2
+theme_type_variation = &"AboutAccent"
+text = "Design and monitor"
+
+[node name="Description" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/About/Overview/WorkspaceCard/Content"]
+layout_mode = 2
+theme_type_variation = &"AboutBody"
+text = "Create canvases with reusable widgets and live OPC UA data."
+autowrap_mode = 2
+
+[node name="MobileCard" type="PanelContainer" parent="Panel/SafeAreaContainer/Content/Tabs/About/Overview"]
+layout_mode = 2
+theme_type_variation = &"AboutCard"
+
+[node name="Content" type="VBoxContainer" parent="Panel/SafeAreaContainer/Content/Tabs/About/Overview/MobileCard"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/About/Overview/MobileCard/Content"]
+layout_mode = 2
+theme_type_variation = &"AboutAccent"
+text = "Mobile-ready"
+
+[node name="Description" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/About/Overview/MobileCard/Content"]
+layout_mode = 2
+theme_type_variation = &"AboutBody"
+text = "Access and monitor workspaces on desktop and mobile devices."
+autowrap_mode = 2
+
+[node name="Website" type="LinkButton" parent="Panel/SafeAreaContainer/Content/Tabs/About/Overview"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"AboutLink"
+text = "tagworks.jzgtech.com"
+
+[node name="WebsiteStatus" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/About/Overview"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"AboutMuted"
+autowrap_mode = 2
+
+[node name="Credits" type="ScrollContainer" parent="Panel/SafeAreaContainer/Content/Tabs"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="Panel/SafeAreaContainer/Content/Tabs/Credits"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/Credits/Content"]
+layout_mode = 2
+theme_type_variation = &"AboutHeading"
+text = "Built with open-source tools"
+autowrap_mode = 2
+
+[node name="EngineHeading" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/Credits/Content"]
+layout_mode = 2
+theme_type_variation = &"AboutAccent"
+text = "Engine"
+
+[node name="EngineCredits" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/Credits/Content"]
+layout_mode = 2
+theme_type_variation = &"AboutBody"
+text = "Godot Engine and its contributors."
+autowrap_mode = 2
+
+[node name="OpcHeading" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/Credits/Content"]
+layout_mode = 2
+theme_type_variation = &"AboutAccent"
+text = "OPC UA integration"
+
+[node name="OpcCredits" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/Credits/Content"]
+layout_mode = 2
+theme_type_variation = &"AboutBody"
+text = "Godot OPC UA GDExtension and its third-party contributors."
+autowrap_mode = 2
+
+[node name="NoticesHeading" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/Credits/Content"]
+layout_mode = 2
+theme_type_variation = &"AboutAccent"
+text = "Third-party components"
+
+[node name="NoticesCredits" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/Credits/Content"]
+layout_mode = 2
+theme_type_variation = &"AboutBody"
+text = "Copyright holders and full notices are available in the Licenses tab."
+autowrap_mode = 2
 
 [node name="Licenses" type="VBoxContainer" parent="Panel/SafeAreaContainer/Content/Tabs"]
 layout_mode = 2
@@ -128,23 +204,38 @@ layout_mode = 2
 placeholder_text = "Search components..."
 clear_button_enabled = true
 
-[node name="Components" type="ItemList" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses"]
+[node name="Browser" type="BoxContainer" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+vertical = true
+
+[node name="Components" type="ItemList" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses/Browser"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 90)
 layout_mode = 2
 allow_reselect = true
 text_overrun_behavior = 3
 
-[node name="NoticeTitle" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses"]
+[node name="Details" type="VBoxContainer" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses/Browser"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="NoticeTitle" type="Label" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses/Browser/Details"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"AboutNoticeTitle"
 text_overrun_behavior = 3
 
-[node name="NoticeText" type="RichTextLabel" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses"]
+[node name="NoticeText" type="RichTextLabel" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses/Browser/Details"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_vertical = 3
+theme_type_variation = &"AboutNoticeText"
 selection_enabled = true
 
 [node name="Actions" type="HBoxContainer" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses"]
@@ -154,6 +245,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"AboutMuted"
 text_overrun_behavior = 3
 
 [node name="CopyNotice" type="Button" parent="Panel/SafeAreaContainer/Content/Tabs/Licenses/Actions"]

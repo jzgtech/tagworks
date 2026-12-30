@@ -1,5 +1,16 @@
 [gd_resource type="Theme" format=3 uid="uid://dyqmtt83e3jnu"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_AboutCard"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.96, 0.96, 0.96, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_NavActivePill"]
 bg_color = Color(0.91, 0.72, 0.37, 1)
 corner_radius_top_left = 18
@@ -46,6 +57,30 @@ bg_color = Color(0.7607843, 0.7607843, 0.7607843, 1)
 bg_color = Color(0.8980392, 0.8980392, 0.8980392, 1)
 
 [resource]
+AboutAccent/base_type = &"Label"
+AboutAccent/colors/font_color = Color(0.48, 0.29, 0.04, 1)
+AboutBody/base_type = &"Label"
+AboutBody/colors/font_color = Color(0.15, 0.15, 0.15, 1)
+AboutCard/base_type = &"PanelContainer"
+AboutCard/styles/panel = SubResource("StyleBoxFlat_AboutCard")
+AboutHeading/base_type = &"Label"
+AboutHeading/colors/font_color = Color(0.12, 0.12, 0.12, 1)
+AboutHeading/font_sizes/font_size = 20
+AboutLink/base_type = &"LinkButton"
+AboutLink/colors/font_color = Color(0.48, 0.29, 0.04, 1)
+AboutLink/colors/font_hover_color = Color(0.3, 0.18, 0.02, 1)
+AboutLink/colors/font_pressed_color = Color(0.48, 0.29, 0.04, 1)
+AboutMuted/base_type = &"Label"
+AboutMuted/colors/font_color = Color(0.34, 0.34, 0.34, 1)
+AboutNoticeText/base_type = &"RichTextLabel"
+AboutNoticeText/colors/default_color = Color(0.15, 0.15, 0.15, 1)
+AboutNoticeTitle/base_type = &"Label"
+AboutNoticeTitle/colors/font_color = Color(0.48, 0.29, 0.04, 1)
+AboutNoticeTitle/font_sizes/font_size = 18
+AboutTabs/base_type = &"TabContainer"
+AboutTitle/base_type = &"Label"
+AboutTitle/colors/font_color = Color(0.12, 0.12, 0.12, 1)
+AboutTitle/font_sizes/font_size = 26
 NavTabButton/colors/active_label = Color(0.6, 0.38, 0.08, 1)
 NavTabButton/colors/inactive_label = Color(0.46, 0.46, 0.46, 1)
 NavTabButton/styles/active_pill = SubResource("StyleBoxFlat_NavActivePill")
