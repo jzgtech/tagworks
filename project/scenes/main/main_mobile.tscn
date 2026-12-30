@@ -8,6 +8,13 @@
 [ext_resource type="PackedScene" uid="uid://cngi5xaoyrkxg" path="res://scenes/dialogs/widget_palette/widget_palette.tscn" id="6_ntvbu"]
 [ext_resource type="PackedScene" uid="uid://dg1rxoysdt2ry" path="res://scenes/dialogs/property_panel/property_panel.tscn" id="7_rloah"]
 [ext_resource type="PackedScene" uid="uid://bvmvbiyy06hhy" path="res://ui/shell/menu/top_menu_bar_mobile.tscn" id="8_l4mf0"]
+[ext_resource type="PackedScene" uid="uid://b68fr8tis4c06" path="res://scenes/main/nav_tab_button.tscn" id="9_t7obh"]
+[ext_resource type="Texture2D" uid="uid://1fucmnhohn86" path="res://resources/icons/folder_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" id="10_rloah"]
+[ext_resource type="Texture2D" uid="uid://ftmqllukanuq" path="res://resources/icons/play_arrow_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" id="11_1e63a"]
+[ext_resource type="Texture2D" uid="uid://bkcv7m5vdipb3" path="res://resources/icons/tune_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" id="12_1tq3d"]
+[ext_resource type="Texture2D" uid="uid://cxo7a72ms7yuv" path="res://resources/icons/more_vert_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" id="13_rbn45"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_button"]
 
 [node name="MainMobile" type="PanelContainer" unique_id=88494399]
 anchors_preset = 15
@@ -75,6 +82,7 @@ layout_mode = 2
 
 [node name="MenuBar" parent="SafeAreaContainer/VBoxContainer/ToolBar/ToolBar" unique_id=354118321 instance=ExtResource("8_l4mf0")]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 size_flags_horizontal = 8
 
@@ -86,6 +94,7 @@ theme_type_variation = &"TabContainer_Main"
 tab_alignment = 1
 current_tab = 0
 tabs_position = 1
+tabs_visible = false
 tab_0/title = "Project"
 tab_1/title = "Editor"
 tab_2/title = "Inspector"
@@ -122,3 +131,43 @@ layout_mode = 2
 [node name="PropertyPanel" parent="SafeAreaContainer/VBoxContainer/TabContainer/InspectorContainer" unique_id=77828116 instance=ExtResource("7_rloah")]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="BottomNavBar" type="PanelContainer" parent="SafeAreaContainer/VBoxContainer" unique_id=2126382]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_button")
+
+[node name="MarginContainer" type="MarginContainer" parent="SafeAreaContainer/VBoxContainer/BottomNavBar" unique_id=265586869]
+layout_mode = 2
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 2
+theme_override_constants/margin_bottom = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="SafeAreaContainer/VBoxContainer/BottomNavBar/MarginContainer" unique_id=146739502]
+layout_mode = 2
+
+[node name="ProjectTab" parent="SafeAreaContainer/VBoxContainer/BottomNavBar/MarginContainer/HBoxContainer" unique_id=1254971689 instance=ExtResource("9_t7obh")]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+label_text = "Project"
+icon_texture = ExtResource("10_rloah")
+
+[node name="CanvasTab" parent="SafeAreaContainer/VBoxContainer/BottomNavBar/MarginContainer/HBoxContainer" unique_id=1563458525 instance=ExtResource("9_t7obh")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Runtime"
+icon_texture = ExtResource("11_1e63a")
+
+[node name="InspectorTab" parent="SafeAreaContainer/VBoxContainer/BottomNavBar/MarginContainer/HBoxContainer" unique_id=1488336736 instance=ExtResource("9_t7obh")]
+unique_name_in_owner = true
+layout_mode = 2
+label_text = "Inspector"
+icon_texture = ExtResource("12_1tq3d")
+
+[node name="MoreButton" parent="SafeAreaContainer/VBoxContainer/BottomNavBar/MarginContainer/HBoxContainer" unique_id=2088041174 instance=ExtResource("9_t7obh")]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = false
+label_text = "More"
+icon_texture = ExtResource("13_rbn45")

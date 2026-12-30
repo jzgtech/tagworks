@@ -58,20 +58,56 @@ func _run() -> void:
 	mobile.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	mobile.size = Vector2(320, 640)
 	add_child(mobile)
+	var main_tabs: TabContainer = mobile.get_node("%TabContainer")
+	var project_tab: NavTabButton = mobile.get_node("%ProjectTab")
+	var canvas_tab: NavTabButton = mobile.get_node("%CanvasTab")
+	var inspector_tab: NavTabButton = mobile.get_node("%InspectorTab")
+	var more_button: NavTabButton = mobile.get_node("%MoreButton")
+	var menu_button: MenuButton = mobile.get_node("%MenuBar/MenuButton")
+	_check(not project_tab.visible and not inspector_tab.visible and canvas_tab.button_pressed
+		and main_tabs.current_tab == 1, "Only the canvas tab is available without a project")
 	var indicator: PanelContainer = mobile.get_node("%MenuBar/EditingIndicator")
 	var done: Button = mobile.get_node("%MenuBar/EditModeButton")
 	_check(not indicator.visible and not done.visible, "Edit controls are hidden in view mode")
 	AppState.new_project()
 	_check(indicator.visible and done.visible, "Edit controls reflect the initial project edit state")
-	var main_tabs: TabContainer = mobile.get_node("%TabContainer")
+	_check(project_tab.visible and inspector_tab.visible and canvas_tab.label_text == "Editor",
+		"Project and inspector navigation appears when a project is loaded")
+	project_tab.button_pressed = true
+	project_tab.pressed.emit()
+	_check(main_tabs.current_tab == 0 and project_tab.button_pressed and not canvas_tab.button_pressed,
+		"Project navigation selects its tab and clears the previous selection")
+	var project_label: Label = project_tab.get_node("MarginContainer/VBoxContainer/Label")
+	var canvas_label: Label = canvas_tab.get_node("MarginContainer/VBoxContainer/Label")
+	_check(project_label.label_settings.font_color == project_tab.get_theme_color("active_label", "NavTabButton")
+		and canvas_label.label_settings.font_color == canvas_tab.get_theme_color("inactive_label", "NavTabButton"),
+		"Navigation label colors follow the selection independently")
+	project_tab.button_pressed = false
+	project_tab.pressed.emit()
+	_check(main_tabs.current_tab == 0 and project_tab.button_pressed,
+		"Pressing the selected tab keeps it selected")
+	inspector_tab.button_pressed = true
+	inspector_tab.pressed.emit()
+	_check(main_tabs.current_tab == 2 and inspector_tab.button_pressed and not project_tab.button_pressed,
+		"Inspector navigation selects its tab")
 	main_tabs.current_tab = 0
+	_check(project_tab.button_pressed and not inspector_tab.button_pressed,
+		"Programmatic tab changes update the navigation selection")
+	more_button.pressed.emit()
+	var mobile_menu: MenuBarMobile = mobile.get_node("%MenuBar")
+	_check(mobile_menu.is_popup_open() and main_tabs.current_tab == 0 and project_tab.button_pressed,
+		"More opens the menu without changing the selected tab")
+	menu_button.get_popup().hide()
 	var mobile_page: ReactivePage = ReactivePage.create("Mobile project")
 	AppState.current_project.add_page(mobile_page)
 	AppState.active_page.value = mobile_page
 	for i: int in 6:
 		await get_tree().process_frame
 
-	main_tabs.current_tab = 1
+	canvas_tab.button_pressed = true
+	canvas_tab.pressed.emit()
+	_check(main_tabs.current_tab == 1 and canvas_tab.button_pressed and not project_tab.button_pressed,
+		"Canvas navigation selects its tab")
 	for i: int in 6:
 		await get_tree().process_frame
 	var mobile_container: CanvasContainer = main_tabs.get_node("CanvasContainer")
@@ -113,7 +149,6 @@ func _run() -> void:
 	for i: int in 2:
 		await get_tree().process_frame
 	_check(indicator.visible and done.visible, "Edit controls appear when edit mode is enabled")
-	var menu_button: MenuButton = mobile.get_node("%MenuBar/MenuButton")
 	var original_locale: String = TranslationServer.get_locale()
 	for locale: String in ["en", "de", "fr"]:
 		TranslationServer.set_locale(locale)
@@ -138,6 +173,7 @@ func _run() -> void:
 	done.pressed.emit()
 	_check(not AppState.edit_mode.value and not indicator.visible and not done.visible,
 		"Done exits edit mode and hides the edit controls")
+	_check(canvas_tab.label_text == "Runtime", "Canvas navigation reflects view mode")
 	var edit_menu: PopupMenu = menu_button.get_popup().get_node("EditMenu")
 	var edit_index: int = edit_menu.get_item_index(MenuActions.EditAction.EDIT_MODE)
 	_check(edit_menu.get_item_text(edit_index) == "Enter Edit Mode", "The menu reflects view mode after Done")
@@ -161,7 +197,14 @@ func _run() -> void:
 	main_tabs.current_tab = 1
 	AppState.runtime_only.value = true
 	_check(main_tabs.is_tab_hidden(main_tabs.get_tab_idx_from_control(mobile.get_node("%InspectorContainer")))
-		and main_tabs.current_tab == 1, "Runtime-only mode hides the inspector without switching away from the canvas")
+		and not inspector_tab.visible and main_tabs.current_tab == 1,
+		"Runtime-only mode hides inspector navigation without switching away from the canvas")
+	AppState.runtime_only.value = false
+	inspector_tab.button_pressed = true
+	inspector_tab.pressed.emit()
+	AppState.runtime_only.value = true
+	_check(main_tabs.current_tab == 1 and canvas_tab.button_pressed and not inspector_tab.visible,
+		"Hiding the selected inspector switches navigation to the canvas")
 	AppState.runtime_only.value = false
 	for i: int in 2:
 		await get_tree().process_frame

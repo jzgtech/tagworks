@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://b68fr8tis4c06"]
+
+[ext_resource type="Script" uid="uid://dv0e7tjjyusjp" path="res://scenes/main/nav_tab_button.gd" id="1_hbgwu"]
+[ext_resource type="Script" uid="uid://bbcq3ohamwd0b" path="res://resources/icons/themed_icon.gd" id="2_slncv"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_button"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_slncv"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_uu4dl"]
+font_size = 10
+
+[node name="NavTabButton" type="Button" unique_id=1254971689]
+custom_minimum_size = Vector2(64, 40)
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("StyleBoxEmpty_button")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_button")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_button")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_button")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_button")
+toggle_mode = true
+script = ExtResource("1_hbgwu")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1877728634]
+layout_mode = 1
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 8
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1381955934]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="IconPill" type="PanelContainer" parent="MarginContainer/VBoxContainer" unique_id=1236747070]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_slncv")
+
+[node name="Icon" type="TextureRect" parent="MarginContainer/VBoxContainer/IconPill" unique_id=322706883]
+modulate = Color(0.42, 0.42, 0.42, 1)
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("2_slncv")
+color_role = 1
+metadata/_custom_type_script = "uid://bbcq3ohamwd0b"
+
+[node name="Label" type="Label" parent="MarginContainer/VBoxContainer" unique_id=753460909]
+custom_minimum_size = Vector2(50, 16)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.38, 0.38, 0.38, 1)
+text = "Tab"
+label_settings = SubResource("LabelSettings_uu4dl")
+horizontal_alignment = 1

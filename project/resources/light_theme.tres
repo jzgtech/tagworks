@@ -1,5 +1,12 @@
 [gd_resource type="Theme" format=3 uid="uid://dyqmtt83e3jnu"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_NavActivePill"]
+bg_color = Color(0.91, 0.72, 0.37, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ihqd5"]
 bg_color = Color(0.99215686, 0.99215686, 0.99215686, 1)
 
@@ -39,6 +46,9 @@ bg_color = Color(0.7607843, 0.7607843, 0.7607843, 1)
 bg_color = Color(0.8980392, 0.8980392, 0.8980392, 1)
 
 [resource]
+NavTabButton/colors/active_label = Color(0.6, 0.38, 0.08, 1)
+NavTabButton/colors/inactive_label = Color(0.46, 0.46, 0.46, 1)
+NavTabButton/styles/active_pill = SubResource("StyleBoxFlat_NavActivePill")
 Panel/styles/panel = SubResource("StyleBoxFlat_ihqd5")
 TabContainer/colors/font_disabled_color = Color(0.80784315, 0.80784315, 0.80784315, 1)
 TabContainer/colors/font_hovered_color = Color(0.24313726, 0.24313726, 0.24313726, 1)

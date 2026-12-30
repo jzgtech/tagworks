@@ -69,15 +69,22 @@ func menu_button_rect() -> Rect2:
 func is_popup_open() -> bool:
     return _menu_button.get_popup().visible
 
+func open_menu_above(anchor: Control) -> void:
+    _position_menu(anchor, true)
+    _menu_button.get_popup().popup()
+
 func _position_root_menu() -> void:
+    _position_menu(_menu_button, false)
+
+func _position_menu(anchor: Control, above: bool) -> void:
     var popup: PopupMenu = _menu_button.get_popup()
     popup.reset_size()
     var popup_size: Vector2 = popup.size
-    var btn_rect: Rect2 = _menu_button.get_global_rect()
+    var btn_rect: Rect2 = anchor.get_global_rect()
 
     var target_pos: Vector2 = Vector2(
         btn_rect.position.x + btn_rect.size.x - popup_size.x,
-        btn_rect.position.y + btn_rect.size.y
+        btn_rect.position.y - popup_size.y if above else btn_rect.position.y + btn_rect.size.y
     )
 
     var viewport_rect: Rect2 = get_viewport().get_visible_rect()
