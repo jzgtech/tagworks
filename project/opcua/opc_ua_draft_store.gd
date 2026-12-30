@@ -12,7 +12,7 @@ var _staged: Dictionary = {}
 func stage(server_id: String, node_id: String, val: Variant) -> void:
 	if server_id.is_empty() or node_id.is_empty():
 		return
-	var key := _make_key(server_id, node_id)
+	var key: String = _make_key(server_id, node_id)
 	_staged[key] = {
 		"server_id": server_id,
 		"node_id": node_id,
@@ -26,7 +26,7 @@ func has_draft(server_id: String, node_id: String) -> bool:
 
 ## Returns the staged draft value if present, otherwise returns `fallback`.
 func get_draft(server_id: String, node_id: String, fallback: Variant = null) -> Variant:
-	var key := _make_key(server_id, node_id)
+	var key: String = _make_key(server_id, node_id)
 	if _staged.has(key):
 		return _staged[key]["value"]
 	return fallback
@@ -54,7 +54,7 @@ func commit(keys: Array = []) -> void:
 	var committed_keys: Array = []
 
 	for k: Variant in target_keys:
-		var key_str := str(k)
+		var key_str: String = str(k)
 		if not _staged.has(key_str):
 			continue
 
@@ -71,7 +71,7 @@ func commit(keys: Array = []) -> void:
 		committed_keys.append(key_str)
 
 	for srv_id: String in by_server.keys():
-		var conn = OpcUaManager.get_connection(srv_id)
+		var conn: OpcUaServer = OpcUaManager.get_connection(srv_id)
 		if conn == null:
 			push_warning("OpcUaDraftStore: server '%s' not connected — skipping commit." % srv_id)
 			continue
@@ -98,7 +98,7 @@ func clear(keys: Array = []) -> void:
 		drafts_changed.emit()
 		return
 
-	var changed := false
+	var changed: bool = false
 	for k: Variant in keys:
 		if _staged.erase(str(k)):
 			changed = true
