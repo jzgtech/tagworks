@@ -2,8 +2,6 @@
 extends Control
 
 # ── Child references ──────────────────────────────────────────────────────────
-@onready var _background  : Panel = %Background
-
 @onready var _menu_bar    : MenuBarDesktop = %MenuBar
 @onready var _root_layout : VBoxContainer  = %RootLayout
 
@@ -126,7 +124,6 @@ func _update_ui_visibility(_origin: Reactive = null) -> void:
 	_menu_bar.visible = not runtime_only
 	pages_panel.visible = is_loaded
 	tab_container.visible = is_loaded and not runtime_only and edit_mode
-	_background.theme_type_variation = "Panel_MainEditing" if AppState.edit_mode.value else "Panel_Main"
 
 # ── System ────────────────────────────────────────────────────────────────────
 func _on_os_theme_changed() -> void:
