@@ -6,7 +6,7 @@ const MAIN_MOBILE : String = "res://scenes/main/main_mobile.tscn"
 @export var recent_project_row_scene: PackedScene
 
 @onready var _texture_rect              : TextureRect = %TextureRect
-@onready var _close_button              : Button = %CloseButton
+@onready var _close_button              : Button = get_node_or_null("%CloseButton")
 @onready var _title_label               : Label = %TitleLabel
 @onready var _recent_list               : VBoxContainer = %RecentProjectsList
 @onready var _new_project_button        : Button = %NewProjectButton
@@ -31,7 +31,7 @@ func _ready() -> void:
 		texture.fill_from = Vector2(0.0, 0.0)
 		_close_button.visible = false
 
-	if is_instance_valid(_close_button):
+	if _close_button:
 		_close_button.pressed.connect(func() -> void: get_tree().quit(0))
 	_new_project_button.pressed.connect(_on_new_project_pressed)
 	_open_project_button.pressed.connect(_on_open_project_pressed)
