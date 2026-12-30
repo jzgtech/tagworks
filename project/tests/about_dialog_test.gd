@@ -46,6 +46,20 @@ func _run() -> void:
 	_check(not browser.vertical and components.custom_minimum_size.x == 180,
 		"The license browser displays columns at wider widths")
 
+	var presets: ConfigFile = ConfigFile.new()
+	var presets_error: Error = presets.load("res://export_presets.cfg")
+	_check(presets_error == OK, "Export presets can be read")
+	if presets_error == OK:
+		var preset_count: int = 0
+		for section: String in presets.get_sections():
+			if not section.begins_with("preset.") or section.ends_with(".options"):
+				continue
+			preset_count += 1
+			var includes: PackedStringArray = String(presets.get_value(section, "include_filter", "")).split(",")
+			_check("addons/godot_opcua/LICENSE" in includes
+				and "addons/godot_opcua/THIRD_PARTY_LICENSES.md" in includes,
+				"%s includes the OPC UA license files" % section)
+		_check(preset_count > 0, "At least one export preset was checked")
 	_check(title.text == "Godot Engine" and notice.text == Engine.get_license_text(),
 		"Godot's full license is selected by default")
 	_check(notice.selection_enabled and not notice.bbcode_enabled,
